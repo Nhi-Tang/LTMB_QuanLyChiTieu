@@ -125,7 +125,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     showAppAlertDialog(
       context: context,
       title: context.t('Thành công'),
-      message: context.t('Đã lưu giao dịch mới thành công! 💸'),
+      message: context.t('Đã lưu giao dịch mới thành công!'),
       isSuccess: true,
     );
   }
