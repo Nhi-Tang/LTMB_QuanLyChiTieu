@@ -204,8 +204,8 @@ class _AddTransactionModalState extends State<AddTransactionModal> {
                   context: context,
                   title: AppTranslations.tr(lang, 'save_transaction'),
                   message: isExpense
-                      ? context.t('Đã ghi nhận khoản chi tiêu mới! 💸')
-                      : context.t('Đã ghi nhận khoản thu nhập mới! 💰'),
+                      ? context.t('Đã ghi nhận khoản chi tiêu mới!')
+                      : context.t('Đã ghi nhận khoản thu nhập mới!'),
                   isSuccess: true,
                 );
               },

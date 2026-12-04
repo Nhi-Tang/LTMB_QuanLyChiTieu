@@ -130,7 +130,7 @@ class _NewTransactionSheetState extends State<NewTransactionSheet> {
       title: context.t('Thành công'),
       message: widget.editingTransaction != null
           ? context.t('Đã cập nhật giao dịch thành công!')
-          : context.t('Đã lưu giao dịch mới thành công! 💸'),
+          : context.t('Đã lưu giao dịch mới thành công!'),
       isSuccess: true,
     );
   }
@@ -143,7 +143,7 @@ class _NewTransactionSheetState extends State<NewTransactionSheet> {
     showAppAlertDialog(
       context: context,
       title: context.t('Thành công'),
-      message: context.t('Đã lưu giao dịch mới thành công! 💸'),
+      message: context.t('Đã lưu giao dịch mới thành công!'),
       isSuccess: true,
     );
   }
