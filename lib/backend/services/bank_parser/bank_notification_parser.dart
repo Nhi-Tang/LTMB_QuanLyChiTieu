@@ -58,12 +58,43 @@ class BankNotificationParser {
     caseSensitive: false,
   );
 
+  // Thông báo nhắc hóa đơn / đến kỳ thanh toán (chưa trừ tiền) — không phải giao dịch thật.
+  // VD: "Hóa đơn Internet tháng 12 đã đến hạn thanh toán, số tiền 220.000đ"
+  static final RegExp _billReminderSignal = RegExp(
+    r'đến hạn|tới hạn|đến kỳ|đến kì|hạn thanh toán|hạn chót|quá hạn|'
+    r'nhắc thanh toán|nhắc nhở|chưa thanh toán|cần thanh toán|vui lòng thanh toán|'
+    r'thanh toán ngay|hóa đơn mới|hoá đơn mới|có hóa đơn|có hoá đơn|'
+    r'sẽ được trừ|sẽ trừ|sẽ tự động|sẽ thanh toán|dự kiến thanh toán|'
+    r'\b(?:den han|toi han|den ky|den ki|han thanh toan|han chot|qua han|'
+    r'nhac thanh toan|nhac nho|chua thanh toan|can thanh toan|vui long thanh toan|'
+    r'thanh toan ngay|hoa don moi|co hoa don|se duoc tru|se tru|se tu dong|'
+    r'se thanh toan|du kien thanh toan)\b',
+    caseSensitive: false,
+  );
+
+  // Dấu hiệu tiền ĐÃ thực sự bị trừ / giao dịch đã hoàn tất
+  static final RegExp _completedSignal = RegExp(
+    r'thành công|đã thanh toán|đã được thanh toán|đã trừ|đã được trừ|biến động số dư|'
+    r'\b(?:thanh cong|da thanh toan|da duoc thanh toan|da tru|da duoc tru|bien dong so du)\b|'
+    r'(?:^|[\s:|(])-\s*\d{1,3}(?:[.,]\d{3})+',
+    caseSensitive: false,
+  );
+
+  /// Thông báo nhắc kỳ hạn/hóa đơn chưa thanh toán (không có dấu hiệu đã trừ tiền)
+  static bool isBillReminder(String title, String text) {
+    final combined = '${title.toLowerCase()} ${text.toLowerCase()}';
+    return _billReminderSignal.hasMatch(combined) && !_completedSignal.hasMatch(combined);
+  }
+
   static bool isNonTransaction(String title, String text) {
     final combined = '${title.toLowerCase()} ${text.toLowerCase()}';
     for (var keyword in _nonTransactionKeywords) {
       if (combined.contains(keyword)) {
         return true;
       }
+    }
+    if (isBillReminder(title, text)) {
+      return true;
     }
     if (_softNonTransactionKeywords.any(combined.contains)) {
       return !_balanceChangeSignal.hasMatch(combined);
