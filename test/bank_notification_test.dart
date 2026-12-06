@@ -142,6 +142,43 @@ void main() {
       );
     });
 
+    test('Thông báo nhắc hóa đơn đến hạn (chưa trả) bị bỏ qua', () {
+      final reminders = <List<String>>[
+        ['com.mservice.momopay', 'MoMo', 'Hóa đơn Internet FPT tháng 12/2026 đã đến hạn thanh toán. Số tiền: 220.000đ. Thanh toán ngay!'],
+        ['com.mservice.momopay', 'Nhắc thanh toán hóa đơn', 'Hóa đơn điện EVN kỳ 12/2026 số tiền 350.000đ chưa thanh toán.'],
+        ['com.mservice.momopay', 'MoMo', 'Đến kỳ thanh toán hóa đơn nước 120.000đ. Vui lòng đảm bảo số dư ví đủ để thanh toán.'],
+        ['com.mservice.momopay', 'MoMo', 'Hoa don Internet 220.000d se tu dong thanh toan vao ngay 10/12. Vui long dam bao so du vi.'],
+        ['com.VCB', 'Vietcombank', 'Quy khach co hoa don moi 500,000 VND, han thanh toan 15/12/2026.'],
+        ['vn.com.techcombank.bb.app', 'Techcombank', 'Khoan vay cua Quy khach sap den han. So tien can thanh toan 2,000,000 VND.'],
+      ];
+      for (final r in reminders) {
+        expect(
+          BankNotificationParser.parseNotification(packageName: r[0], title: r[1], text: r[2]),
+          isNull,
+          reason: r[2],
+        );
+      }
+    });
+
+    test('Thanh toán hóa đơn đã thành công vẫn được ghi nhận', () {
+      final momo = BankNotificationParser.parseNotification(
+        packageName: 'com.mservice.momopay',
+        title: 'MoMo',
+        text: 'Thanh toán thành công hóa đơn Internet FPT kỳ 12/2026 số tiền 220.000đ.',
+      );
+      expect(momo, isNotNull);
+      expect(momo!.amount, 220000);
+      expect(momo.type, 'expense');
+
+      final bank = BankNotificationParser.parseNotification(
+        packageName: 'com.VCB',
+        title: 'Biến động số dư',
+        text: 'TK 1039165413 -350,000VND. So du 1,000,000VND. ND: Thanh toan hoa don dien den han T12',
+      );
+      expect(bank, isNotNull);
+      expect(bank!.amount, 350000);
+    });
+
     test('Chỉ nhận ACB khi "acb" đứng thành từ riêng', () {
       final acb = BankNotificationParser.parseNotification(
         packageName: 'mobile.acb.com.vn',
