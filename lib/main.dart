@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'backend/database/db_helper.dart';
 import 'backend/models/user_model.dart';
 import 'backend/services/category_repository.dart';
@@ -31,14 +32,14 @@ class _MouseyAppState extends State<MouseyApp> with WidgetsBindingObserver {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    AppLanguage.instance.addListener(_rebuildAll);
+    AppLanguage.instance.addListener(_onLanguageChanged);
     AppTheme.instance.addListener(_onThemeChanged);
   }
 
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
-    AppLanguage.instance.removeListener(_rebuildAll);
+    AppLanguage.instance.removeListener(_onLanguageChanged);
     AppTheme.instance.removeListener(_onThemeChanged);
     super.dispose();
   }
@@ -49,6 +50,12 @@ class _MouseyAppState extends State<MouseyApp> with WidgetsBindingObserver {
   }
 
   void _onThemeChanged() {
+    setState(() {});
+    _rebuildAll();
+  }
+
+  // Dựng lại cả MaterialApp để đổi locale (lịch, đồng hồ, nút OK/Huỷ của Flutter)
+  void _onLanguageChanged() {
     setState(() {});
     _rebuildAll();
   }
@@ -71,6 +78,14 @@ class _MouseyAppState extends State<MouseyApp> with WidgetsBindingObserver {
       theme: AppTheme.light(),
       darkTheme: AppTheme.dark(),
       themeMode: AppTheme.instance.value,
+      // Thành phần có sẵn của Flutter (lịch, chọn giờ, OK/Huỷ...) theo ngôn ngữ chọn trong app
+      locale: AppLanguage.instance.locale,
+      supportedLocales: AppLanguage.supportedLocales,
+      localizationsDelegates: const [
+        GlobalMaterialLocalizations.delegate,
+        GlobalWidgetsLocalizations.delegate,
+        GlobalCupertinoLocalizations.delegate,
+      ],
       builder: (context, child) {
         final mq = MediaQuery.of(context);
         final scaledSize = mq.size / uiScale;

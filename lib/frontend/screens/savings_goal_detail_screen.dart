@@ -191,11 +191,9 @@ class _SavingsGoalDetailScreenState extends State<SavingsGoalDetailScreen> {
                       Navigator.pop(ctx);
 
                       if (!mounted) return;
-                      showAppAlertDialog(
-                        context: context,
-                        title: context.t('Thành công'),
-                        message: isDeposit ? context.t('Đã nạp thêm tiền thành công! 🐖') : context.t('Đã rút bớt tiền thành công!'),
-                        isSuccess: true,
+                      showSuccessSnackBar(
+                        ScaffoldMessenger.of(context),
+                        isDeposit ? context.t('Đã nạp thêm tiền thành công! 🐖') : context.t('Đã rút bớt tiền thành công!'),
                       );
                     },
                     child: Text(

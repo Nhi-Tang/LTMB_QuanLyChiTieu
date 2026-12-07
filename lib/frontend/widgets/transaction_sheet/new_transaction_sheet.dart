@@ -65,7 +65,7 @@ class _NewTransactionSheetState extends State<NewTransactionSheet> {
       _expression = t.amount.toInt().toString();
       _selectedCategory = t.category;
       _selectedDate = t.date;
-      _note = t.title;
+      _note = t.note;
       if (!t.isExpense) {
         _tabIndex = 1;
         _selectedCategory = t.category.isNotEmpty ? t.category : 'Lương';
@@ -123,29 +123,23 @@ class _NewTransactionSheetState extends State<NewTransactionSheet> {
     );
 
     widget.onSave(item);
+    final messenger = ScaffoldMessenger.of(context);
+    final message = widget.editingTransaction != null
+        ? context.t('Đã cập nhật giao dịch thành công!')
+        : context.t('Đã lưu giao dịch mới thành công!');
     Navigator.pop(context);
-
-    showAppAlertDialog(
-      context: context,
-      title: context.t('Thành công'),
-      message: widget.editingTransaction != null
-          ? context.t('Đã cập nhật giao dịch thành công!')
-          : context.t('Đã lưu giao dịch mới thành công!'),
-      isSuccess: true,
-    );
+    // Thông báo tự ẩn, không chặn màn hình để ghi tiếp khoản sau ngay
+    showSuccessSnackBar(messenger, message);
   }
 
   /// Mở thẳng màn chụp hoá đơn; lưu xong ở đó thì đóng luôn màn ghi này.
   Future<void> _scanReceipt() async {
     final saved = await ReceiptCameraScreen.open(context, onSave: widget.onSave);
     if (!saved || !mounted) return;
+    final messenger = ScaffoldMessenger.of(context);
+    final message = context.t('Đã lưu giao dịch mới thành công!');
     Navigator.pop(context);
-    showAppAlertDialog(
-      context: context,
-      title: context.t('Thành công'),
-      message: context.t('Đã lưu giao dịch mới thành công!'),
-      isSuccess: true,
-    );
+    showSuccessSnackBar(messenger, message);
   }
 
   void _showNoteDialog() async {

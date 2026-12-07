@@ -1,16 +1,20 @@
 import 'package:flutter/material.dart';
 import '../../../backend/models/user_model.dart';
 import '../../theme/app_colors.dart';
+import '../../utils/app_language.dart';
+import '../mousey_avatar.dart';
 
-/// Bìa sổ: tên người dùng
+/// Bìa sổ: ảnh đại diện và tên người dùng
 class ProfileCoverCard extends StatelessWidget {
   final UserModel user;
+  final String avatarKey;
   final VoidCallback onTap;
 
-  const ProfileCoverCard({super.key, required this.user, required this.onTap});
+  const ProfileCoverCard({super.key, required this.user, required this.avatarKey, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final name = context.tUserName(user.name);
     return Material(
       color: AppColors.cover,
       borderRadius: BorderRadius.circular(14),
@@ -25,14 +29,18 @@ class ProfileCoverCard extends StatelessWidget {
               Container(width: 14, color: AppColors.coverSpine),
               Expanded(
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 18, 16, 18),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                  padding: const EdgeInsets.fromLTRB(16, 16, 16, 16),
+                  child: Row(
                     children: [
-                      Text(
-                        user.name,
-                        style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white),
-                        overflow: TextOverflow.ellipsis,
+                      buildUserAvatar(avatarKey: avatarKey, userName: name, size: 56),
+                      const SizedBox(width: 14),
+                      Expanded(
+                        child: Text(
+                          name,
+                          style: const TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: Colors.white),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
                       ),
                     ],
                   ),

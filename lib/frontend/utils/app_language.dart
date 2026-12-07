@@ -1,5 +1,6 @@
 import 'package:flutter/widgets.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../../backend/models/transaction_model.dart';
 import 'app_translations.dart';
 
 /// Ngôn ngữ hiện tại của toàn app. Mọi màn hình, dialog và service đọc từ đây
@@ -17,6 +18,20 @@ class AppLanguage extends ValueNotifier<String> {
     '中文 (Chinese)',
     '한국어 (Korean)',
   ];
+
+  /// Locale tương ứng từng ngôn ngữ, để lịch, đồng hồ chọn giờ, nút OK/Huỷ... của Flutter
+  /// hiện đúng ngôn ngữ đang chọn trong app.
+  static const Map<String, Locale> _locales = {
+    'Tiếng Việt': Locale('vi'),
+    'English (US)': Locale('en', 'US'),
+    '日本語 (Japanese)': Locale('ja'),
+    '中文 (Chinese)': Locale('zh'),
+    '한국어 (Korean)': Locale('ko'),
+  };
+
+  static List<Locale> get supportedLocales => _locales.values.toList();
+
+  Locale get locale => _locales[value] ?? const Locale('vi');
 
   static const String _globalKey = 'mousey_language';
   static String _userKey(String uid) => 'mousey_language_$uid';
@@ -52,4 +67,18 @@ extension AppLanguageContext on BuildContext {
   /// Tên danh mục (lưu bằng tiếng Việt) theo ngôn ngữ hiện tại.
   String tCategory(String category) =>
       AppTranslations.trCategory(AppLanguage.instance.value, category);
+
+  /// Tên hiển thị của giao dịch: ghi chú người dùng nhập, nếu không có thì
+  /// là tên danh mục theo ngôn ngữ hiện tại.
+  String tTitle(TransactionItem tx) =>
+      tx.note.isNotEmpty ? tx.note : tCategory(tx.category);
+
+  /// Tên người dùng: tên mặc định ("Người dùng", lưu theo ngôn ngữ lúc tạo hồ sơ)
+  /// hiện theo ngôn ngữ hiện tại; tên người dùng tự đặt giữ nguyên.
+  String tUserName(String name) =>
+      AppTranslations.isDefaultUserName(name) ? t('Người dùng') : name;
+
+  /// Tên sổ: sổ mặc định hiện theo ngôn ngữ hiện tại, sổ người dùng tự đặt tên giữ nguyên.
+  String tLedger(String name) =>
+      AppTranslations.trLedger(AppLanguage.instance.value, name);
 }

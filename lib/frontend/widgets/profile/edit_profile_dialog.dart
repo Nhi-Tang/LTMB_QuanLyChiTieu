@@ -18,7 +18,7 @@ void showEditProfileDialog(
   required void Function(String newAvatarKey) onAvatarChanged,
 }) {
   final lang = context.lang;
-  final nameController = TextEditingController(text: currentUser.name);
+  final nameController = TextEditingController(text: context.tUserName(currentUser.name));
   final formKey = GlobalKey<FormState>();
   var avatarKey = selectedAvatarKey;
 

@@ -342,7 +342,7 @@ class _HomeTabState extends State<HomeTab> {
           else
             ...monthTxs.take(10).map((item) => _LedgerRow(
                   date: '${item.date.day.toString().padLeft(2, '0')}/${item.date.month.toString().padLeft(2, '0')}',
-                  content: item.title.isNotEmpty ? item.title : context.tCategory(item.category),
+                  content: context.tTitle(item),
                   amount: item.amount,
                   isExpense: item.isExpense,
                   onTap: () => showTransactionDetailSheet(context, item),
