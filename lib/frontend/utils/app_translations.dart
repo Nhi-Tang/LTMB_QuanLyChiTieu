@@ -875,6 +875,18 @@ class AppTranslations {
     return ledger;
   }
 
+  /// Câu đã lưu sẵn theo ngôn ngữ lúc tạo (vd. tiêu đề thông báo) hiển thị lại theo
+  /// ngôn ngữ [langCode]: tìm câu đó trong bảng dịch ở bất kỳ ngôn ngữ nào rồi dịch lại.
+  /// Câu không có trong bảng (tên người dùng đặt, nội dung từ ngân hàng) giữ nguyên.
+  static String retranslate(String langCode, String stored) {
+    final s = stored.trim();
+    if (appTexts.containsKey(s)) return text(langCode, s);
+    for (final entry in appTexts.entries) {
+      if (entry.value.contains(s)) return text(langCode, entry.key);
+    }
+    return stored;
+  }
+
   /// Tên mặc định của hồ sơ được lưu theo ngôn ngữ lúc tạo, nên coi mọi bản dịch
   /// của "Người dùng" (và 'User' cũ) là tên mặc định.
   static bool isDefaultUserName(String name) => _isAnyTranslationOf('Người dùng', name);

@@ -21,8 +21,17 @@ class RecurringService {
 
   /// Tạo giao dịch định kỳ từ giao dịch người dùng vừa nhập; lần đầu là ngày của [first].
   /// Lần đầu đã đến hạn thì được ghi vào sổ ngay.
-  Future<RecurringTransaction> createFrom(TransactionItem first, RecurringFrequency frequency) async {
-    final rule = RecurringTransaction(
+  ///
+  /// [alreadyRecorded]: [first] là giao dịch đã có trong sổ (bấm "Lặp lại" ở màn chi tiết).
+  /// Khi đó không ghi lại nó, cũng không ghi bù các kỳ đã qua: lần tự ghi đầu tiên là kỳ
+  /// kế tiếp sau hôm nay.
+  Future<RecurringTransaction> createFrom(
+    TransactionItem first,
+    RecurringFrequency frequency, {
+    bool alreadyRecorded = false,
+    DateTime? now,
+  }) async {
+    var rule = RecurringTransaction(
       id: const Uuid().v4(),
       uid: DatabaseHelper.localUid,
       ledgerId: first.ledgerId ?? TransactionService.instance.currentLedgerId,
@@ -33,8 +42,16 @@ class RecurringService {
       frequency: frequency,
       startDate: first.date,
     );
+    if (alreadyRecorded) {
+      final today = now ?? DateTime.now();
+      var count = 1;
+      while (!rule.occurrenceAt(count).isAfter(today)) {
+        count++;
+      }
+      rule = rule.copyWith(generatedCount: count);
+    }
     await _db.saveRecurringTransaction(rule);
-    await generateDue();
+    await generateDue(now: now);
     TransactionService.instance.notifyUpdated();
     return rule;
   }

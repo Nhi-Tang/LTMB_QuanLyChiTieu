@@ -94,4 +94,20 @@ void main() {
     expect(TransactionFilter(query: 'コーヒー').apply(items), isEmpty);
     expect(TransactionFilter(query: 'コーヒー', categoryLabel: ja).apply(items), hasLength(1));
   });
+
+  test('tìm theo số tiền, chấp nhận dấu chấm, phẩy và "đ"', () {
+    final items = [
+      _tx('a', DateTime(2026, 12, 5), amount: 25000, title: 'Cà phê'),
+      _tx('b', DateTime(2026, 12, 6), amount: 125000, title: 'Ăn tối'),
+      _tx('c', DateTime(2026, 12, 7), amount: 45000, title: 'Phở 2025'),
+    ];
+    List<String> ids(String q) => TransactionFilter(query: q).apply(items).map((t) => t.id).toList()..sort();
+    expect(ids('25000'), ['a', 'b']);
+    expect(ids('25.000'), ['a', 'b']);
+    expect(ids('125,000 đ'), ['b']);
+    expect(ids('45000'), ['c']);
+    // Chữ lẫn số thì vẫn tìm theo nội dung như cũ
+    expect(ids('Phở 2025'), ['c']);
+    expect(ids('2025'), ['c']);
+  });
 }
