@@ -4,15 +4,10 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:path/path.dart' as p;
 
-import '../../../backend/database/db_helper.dart';
 import '../../../backend/services/backup_service.dart';
-import '../../../backend/services/category_repository.dart';
-import '../../../backend/services/daily_reminder_service.dart';
-import '../../../backend/services/transaction_service.dart';
-import '../../../main.dart' show AppStartGate;
 import '../../theme/app_colors.dart';
-import '../../theme/app_theme.dart';
 import '../../utils/app_language.dart';
+import '../../utils/app_reload.dart';
 import '../app_alert_dialog.dart';
 
 /// Bottom sheet tạo bản sao lưu toàn bộ dữ liệu và khôi phục từ file sao lưu.
@@ -185,7 +180,7 @@ class _BackupRestoreSheetState extends State<BackupRestoreSheet> {
     setState(() => _busy = 'restore');
     try {
       await BackupService.restore(preview);
-      await _reloadAppState();
+      await reloadAppState();
     } catch (e) {
       if (mounted) setState(() => _busy = null);
       _showError(e);
@@ -201,26 +196,7 @@ class _BackupRestoreSheetState extends State<BackupRestoreSheet> {
           {'date': _formatDate(preview.contents.createdAt)}),
       isSuccess: true,
     );
-    // Dựng lại app từ đầu để mọi màn hình đọc dữ liệu mới
-    navigator.pushAndRemoveUntil(
-      MaterialPageRoute(builder: (_) => const AppStartGate()),
-      (_) => false,
-    );
-  }
-
-  /// Nạp lại các cài đặt đang giữ trong bộ nhớ theo dữ liệu vừa khôi phục.
-  Future<void> _reloadAppState() async {
-    const uid = DatabaseHelper.localUid;
-    await AppLanguage.instance.load(uid: uid);
-    await AppTheme.instance.load();
-    await TransactionService.instance.initActiveLedger(uid);
-    await CategoryRepository.instance.loadIconKeys();
-    TransactionService.instance.notifyUpdated();
-    try {
-      await DailyReminderService.instance.scheduleDailyEveningReminder(uid: uid);
-    } catch (_) {
-      // Không có quyền thông báo thì bỏ qua, không ảnh hưởng dữ liệu
-    }
+    restartApp(navigator);
   }
 
   Future<bool?> _confirmRestore(BackupPreview preview) {
@@ -350,7 +326,7 @@ class _BackupRestoreSheetState extends State<BackupRestoreSheet> {
               children: [
                 Expanded(
                   child: Text(
-                    context.t('Sao lưu & khôi phục'),
+                    context.t('Sao lưu và khôi phục'),
                     style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: AppColors.darkBeige),
                   ),
                 ),

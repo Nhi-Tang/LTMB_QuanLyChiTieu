@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../backend/database/db_helper.dart';
 import '../../backend/models/user_model.dart';
@@ -49,6 +50,8 @@ class _ProfileTabState extends State<ProfileTab> {
   bool _budgetAlertsEnabled = true;
 
   int _pendingCount = 0;
+  int? _categoryCount;
+  String _appVersion = '';
 
   static Color get accentBeige => AppColors.accentBeige;
 
@@ -60,6 +63,18 @@ class _ProfileTabState extends State<ProfileTab> {
     _loadPendingCount();
     _loadLedgers();
     _loadToggleSettings();
+    _loadCategoryCount();
+    _loadAppVersion();
+  }
+
+  Future<void> _loadCategoryCount() async {
+    final count = await DatabaseHelper.instance.countActiveCategories();
+    if (mounted) setState(() => _categoryCount = count);
+  }
+
+  Future<void> _loadAppVersion() async {
+    final info = await PackageInfo.fromPlatform();
+    if (mounted) setState(() => _appVersion = 'v${info.version}');
   }
 
   Future<void> _loadToggleSettings() async {
@@ -135,13 +150,15 @@ class _ProfileTabState extends State<ProfileTab> {
     );
   }
 
-  void _showCategoriesManagerSheet() {
-    Navigator.push(
+  Future<void> _showCategoriesManagerSheet() async {
+    await Navigator.push(
       context,
       MaterialPageRoute(
         builder: (context) => LinkedCategoriesScreen(ledgerId: TransactionService.instance.currentLedgerId),
       ),
     );
+    // Có thể vừa thêm / xoá danh mục
+    _loadCategoryCount();
   }
 
   void _showExportFileDialog() {
@@ -208,7 +225,7 @@ class _ProfileTabState extends State<ProfileTab> {
 
           const SizedBox(height: 24),
 
-          // GROUP: TỰ ĐỘNG THU CHI & NGÂN HÀNG
+          // GROUP: TỰ ĐỘNG THU CHI VÀ NGÂN HÀNG
           ProfileSectionHeader(AppTranslations.tr(lang, 'auto_finance_banking')),
           const SizedBox(height: 8),
           SettingsTileGroup(
@@ -282,7 +299,7 @@ class _ProfileTabState extends State<ProfileTab> {
               SettingsTile(
                 leading: const AssetIcon('cat_tat_ca'),
                 title: Text(AppTranslations.tr(lang, 'categories_manager'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
-                subtitle: Text(AppTranslations.tr(lang, 'categories_count_subtitle'), style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
+                subtitle: Text(_categoryCount == null ? '' : context.t('{count} danh mục', {'count': _categoryCount}), style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
                 trailing: Icon(Icons.chevron_right, color: AppColors.grey500),
                 onTap: _showCategoriesManagerSheet,
               ),
@@ -290,7 +307,7 @@ class _ProfileTabState extends State<ProfileTab> {
               SettingsTile(
                 leading: const AssetIcon('ui_tai_xuong'),
                 title: Text(AppTranslations.tr(lang, 'export_files'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
-                subtitle: Text('.csv & .xlsx', style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
+                subtitle: Text(context.t('.csv và .xlsx'), style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
                 trailing: Icon(Icons.chevron_right, color: AppColors.grey500),
                 onTap: _showExportFileDialog,
               ),
@@ -358,7 +375,7 @@ class _ProfileTabState extends State<ProfileTab> {
             children: [
               SettingsTile(
                 leading: const AssetIcon('ui_dong_bo'),
-                title: Text(context.t('Sao lưu & khôi phục'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
+                title: Text(context.t('Sao lưu và khôi phục'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
                 subtitle: Text(context.t('Lưu toàn bộ dữ liệu ra file, khôi phục khi đổi máy'), style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
                 trailing: Icon(Icons.chevron_right, color: AppColors.grey500),
                 onTap: () => BackupRestoreSheet.show(context),
@@ -398,7 +415,7 @@ class _ProfileTabState extends State<ProfileTab> {
               SettingsTile(
                 leading: const AssetIcon('ui_thong_tin'),
                 title: Text(AppTranslations.tr(lang, 'version'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
-                trailing: Text('v1.0.0', style: TextStyle(fontSize: 13, color: AppColors.grey500, fontWeight: FontWeight.bold)),
+                trailing: Text(_appVersion, style: TextStyle(fontSize: 13, color: AppColors.grey500, fontWeight: FontWeight.bold)),
               ),
             ],
           ),

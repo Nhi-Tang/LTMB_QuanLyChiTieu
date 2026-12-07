@@ -132,12 +132,6 @@ class TransactionService extends ChangeNotifier {
     return res;
   }
 
-  Future<int> clear({String? uid}) async {
-    final res = await _dbHelper.clearTransactions(uid: uid);
-    notifyListeners();
-    return res;
-  }
-
   void notifyUpdated() {
     notifyListeners();
   }

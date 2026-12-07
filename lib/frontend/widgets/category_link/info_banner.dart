@@ -66,7 +66,7 @@ class _InfoBannerState extends State<InfoBanner> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  context.t('Quản lý & Liên kết danh mục'),
+                  context.t('Quản lý và liên kết danh mục'),
                   style: TextStyle(
                     fontSize: 13,
                     fontWeight: FontWeight.bold,

@@ -89,7 +89,7 @@ const Map<String, List<String>> appTexts = {
   'Ẩn danh mục nhưng vẫn giữ nguyên dữ liệu giao dịch cũ.': ['Hide the category but keep its past transactions.', 'カテゴリを非表示にし、過去の取引データは保持します。', '隐藏类别，但保留旧交易数据。', '카테고리를 숨기되 기존 거래 데이터는 유지합니다.'],
   'Chuyển các giao dịch cũ sang danh mục khác:': ['Move existing transactions to another category:', '既存の取引を別のカテゴリに移動：', '将旧交易转移到其他类别：', '기존 거래를 다른 카테고리로 이동:'],
   'Chọn danh mục nhận giao dịch': ['Choose the target category', '移動先のカテゴリを選択', '选择接收交易的类别', '거래를 받을 카테고리 선택'],
-  'Quản lý & Liên kết danh mục': ['Manage & link categories', 'カテゴリの管理とリンク', '管理和关联类别', '카테고리 관리 및 연결'],
+  'Quản lý và liên kết danh mục': ['Manage & link categories', 'カテゴリの管理とリンク', '管理和关联类别', '카테고리 관리 및 연결'],
   'Bạn có thể liên kết hoặc hủy liên kết danh mục cho từng Sổ sách. Kéo thả để sắp xếp thứ tự hiển thị danh mục.': ['You can link or unlink categories for each book. Drag and drop to reorder them.', '帳簿ごとにカテゴリをリンク／リンク解除できます。ドラッグ＆ドロップで表示順を並べ替えられます。', '您可以为每个账本关联或取消关联类别。拖放即可调整显示顺序。', '장부별로 카테고리를 연결하거나 해제할 수 있습니다. 끌어서 놓아 표시 순서를 바꾸세요.'],
   'Đã liên kết': ['Linked', 'リンク済み', '已关联', '연결됨'],
   'Chưa liên kết': ['Not linked', '未リンク', '未关联', '연결 안 됨'],
@@ -185,7 +185,7 @@ const Map<String, List<String>> appTexts = {
   'Chúc mừng! Đạt mục tiêu tiết kiệm': ['Congratulations! Savings goal reached', 'おめでとう！貯金目標を達成しました', '恭喜！已达成储蓄目标', '축하합니다! 저축 목표 달성'],
   'Mục tiêu "{name}" đã hoàn thành 100%! Bạn đã tích lũy {amount} đ.': ['Goal "{name}" is 100% complete! You have saved {amount} VND.', '目標「{name}」を100%達成しました！{amount} VNDを貯めました。', '目标“{name}”已完成100%！你已累计{amount}越南盾。', '"{name}" 목표를 100% 달성했습니다! {amount} VND를 모았습니다.'],
 
-  // Báo cáo & xuất file
+  // Báo cáo và xuất file
   'Thu gọn ^': ['Show less ^', '折りたたむ ^', '收起 ^', '접기 ^'],
   'Hiện tất cả ({count}) v': ['Show all ({count}) v', 'すべて表示（{count}）v', '显示全部（{count}）v', '모두 보기 ({count}) v'],
   'Xuất dữ liệu báo cáo': ['Export report data', 'レポートデータをエクスポート', '导出报表数据', '보고서 데이터 내보내기'],
@@ -237,9 +237,17 @@ const Map<String, List<String>> appTexts = {
   'Tạo sổ mới': ['Create book', '帳簿を作成', '创建账本', '장부 만들기'],
   'Tên sổ sách này đã tồn tại!': ['A book with this name already exists!', 'この帳簿名はすでに存在します！', '该账本名称已存在！', '같은 이름의 장부가 이미 있습니다!'],
   'Cảnh báo xóa dữ liệu': ['Data deletion warning', 'データ削除の警告', '数据删除警告', '데이터 삭제 경고'],
-  'Bạn có chắc chắn muốn xóa toàn bộ giao dịch, tài khoản và danh mục tùy chỉnh? Hành động này không thể hoàn tác!': ['Are you sure you want to delete all transactions, accounts and custom categories? This cannot be undone!', 'すべての取引、口座、カスタムカテゴリを削除してもよろしいですか？この操作は元に戻せません！', '确定要删除所有交易、账户和自定义类别吗？此操作无法撤销！', '모든 거래, 계정, 사용자 카테고리를 삭제하시겠습니까? 이 작업은 되돌릴 수 없습니다!'],
   'Đã xóa dữ liệu': ['Data deleted', 'データを削除しました', '数据已删除', '데이터가 삭제되었습니다'],
-  'Toàn bộ dữ liệu tài chính cá nhân đã được làm sạch thành công.': ['All personal finance data has been cleared.', '個人の財務データをすべて消去しました。', '所有个人财务数据已清除。', '모든 개인 재무 데이터가 삭제되었습니다.'],
+  'Những dữ liệu sau sẽ bị xoá vĩnh viễn:': ['The following will be permanently deleted:', '次のデータが完全に削除されます：', '以下数据将被永久删除：', '다음 데이터가 영구적으로 삭제돼요:'],
+  'Mọi giao dịch và giao dịch chờ xác nhận': ['All transactions and pending transactions', 'すべての取引と確認待ちの取引', '所有交易和待确认交易', '모든 거래와 확인 대기 거래'],
+  'Sổ sách tự tạo': ['Books you created', '作成した帳簿', '自建账本', '직접 만든 장부'],
+  'Ngân sách và mục tiêu tiết kiệm': ['Budgets and savings goals', '予算と貯金目標', '预算和储蓄目标', '예산과 저축 목표'],
+  'Danh mục tự tạo (danh mục mặc định được đặt lại)': ['Custom categories (default categories are reset)', 'カスタムカテゴリー（デフォルトカテゴリーはリセット）', '自定义分类（默认分类将被重置）', '사용자 정의 카테고리 (기본 카테고리는 초기화돼요)'],
+  'Thông báo trong app': ['In-app notifications', 'アプリ内のお知らせ', '应用内通知', '앱 내 알림'],
+  'Hồ sơ (tên, ảnh đại diện) và cài đặt được giữ nguyên.': ['Your profile (name, picture) and settings are kept.', 'プロフィール（名前・画像）と設定はそのまま残ります。', '个人资料（名称、头像）和设置将保留。', '프로필(이름, 사진)과 설정은 그대로 유지돼요.'],
+  'Sao lưu trước khi xoá': ['Back up before deleting', '削除する前にバックアップ', '删除前先备份', '삭제 전에 백업하기'],
+  'Toàn bộ dữ liệu đã được xoá. App đã trở về như lúc mới cài.': ['All data has been deleted. The app is back to a fresh start.', 'すべてのデータを削除しました。アプリはインストール直後の状態に戻りました。', '所有数据已删除，应用已恢复到刚安装时的状态。', '모든 데이터를 삭제했어요. 앱이 처음 설치한 상태로 돌아갔어요.'],
+  '{count} danh mục': ['{count} categories', '{count} 件のカテゴリー', '{count} 个分类', '카테고리 {count}개'],
 
   // Thông báo ngân hàng
   'Ngân hàng': ['Bank', '銀行', '银行', '은행'],
@@ -337,8 +345,9 @@ const Map<String, List<String>> appTexts = {
   'Đã xoá sổ "{name}"': ['Deleted "{name}"', '「{name}」を削除しました', '已删除“{name}”', '"{name}"을(를) 삭제했어요'],
   'Không thể xoá sổ mặc định.': ["The default book can't be deleted.", 'デフォルトの帳簿は削除できません。', '无法删除默认账本。', '기본 장부는 삭제할 수 없어요.'],
 
-  // Sao lưu & khôi phục
-  'Sao lưu & khôi phục': ['Backup & restore', 'バックアップと復元', '备份与恢复', '백업 및 복원'],
+  // Sao lưu và khôi phục
+  '.csv và .xlsx': ['.csv & .xlsx', '.csv と .xlsx', '.csv 和 .xlsx', '.csv 및 .xlsx'],
+  'Sao lưu và khôi phục': ['Backup & restore', 'バックアップと復元', '备份与恢复', '백업 및 복원'],
   'Lưu toàn bộ dữ liệu ra file, khôi phục khi đổi máy': ['Save all data to a file, restore it on a new phone', '全データをファイルに保存し、機種変更時に復元', '将全部数据保存为文件，换机时恢复', '모든 데이터를 파일로 저장하고 기기 변경 시 복원'],
   'Dữ liệu chỉ nằm trên máy này. Bản sao lưu gồm mọi sổ sách, giao dịch, danh mục, ngân sách, mục tiêu tiết kiệm và cài đặt.': ['Your data lives only on this phone. A backup includes all ledgers, transactions, categories, budgets, savings goals and settings.', 'データはこの端末にのみ保存されています。バックアップにはすべての帳簿、取引、カテゴリー、予算、貯金目標、設定が含まれます。', '数据只保存在这台设备上。备份包含所有账本、交易、分类、预算、储蓄目标和设置。', '데이터는 이 기기에만 저장돼요. 백업에는 모든 장부, 거래, 카테고리, 예산, 저축 목표와 설정이 포함돼요.'],
   'Tạo bản sao lưu': ['Create backup', 'バックアップを作成', '创建备份', '백업 만들기'],

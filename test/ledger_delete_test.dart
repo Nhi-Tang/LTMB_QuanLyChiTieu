@@ -86,6 +86,34 @@ void main() {
     expect((await db.getLedgerById(id, uid: uid))!['name'], 'Tên mới');
   }, skip: !supported);
 
+  test('xoá toàn bộ dữ liệu: về như mới cài, giữ hồ sơ', () async {
+    final d = await db.database;
+    await db.getOrCreateLocalUser();
+    final extra = await db.insertLedger(name: 'Sổ phụ', uid: uid);
+    await seedLedger(d, extra);
+    await seedLedger(d, 'default_$uid');
+    await d.insert('categories', {
+      'uid': uid, 'name': 'Danh mục tự tạo', 'iconKey': 'star', 'type': 'expense', 'sortOrder': 99,
+      'isDefault': 0, 'createdAt': DateTime.now().toIso8601String(), 'updatedAt': DateTime.now().toIso8601String(),
+    });
+    await d.insert('app_notifications', {
+      'id': 'n1', 'uid': uid, 'type': 'x', 'title': 't', 'body': 'b', 'createdAt': DateTime.now().toIso8601String(),
+    });
+
+    await db.wipeAllData();
+
+    for (final table in ['transactions', 'budgets', 'budget_alerts', 'savings_goals', 'savings_transactions',
+        'pending_transactions', 'app_notifications', 'ledger_categories']) {
+      expect(await countWhere(d, table, '1 = 1', []), 0, reason: table);
+    }
+    final ledgers = await db.getLedgers(uid: uid);
+    expect(ledgers.map((l) => l['id']), ['default_$uid']);
+    expect(await countWhere(d, 'categories', 'isDefault = 0', []), 0);
+    expect(await db.countActiveCategories(),
+        DatabaseHelper.defaultExpenseCategories.length + DatabaseHelper.defaultIncomeCategories.length);
+    expect(await countWhere(d, 'users', 'uid = ?', [uid]), 1);
+  }, skip: !supported);
+
   test('migration v24: giao dịch chuyển tiền cũ thành chi tiêu / thu nhập', () async {
     final d = await db.database;
     final now = DateTime.now().millisecondsSinceEpoch;

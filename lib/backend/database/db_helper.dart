@@ -817,7 +817,7 @@ class DatabaseHelper {
     }
 
     await db.transaction((txn) async {
-      await txn.update('categories', {'uid': uid}, where: 'uid IS NULL OR uid = ""');
+      await txn.update('categories', {'uid': uid}, where: "uid IS NULL OR uid = ''");
 
       int sortOrder = 0;
       for (var cat in missingExpense) {
@@ -1121,21 +1121,41 @@ class DatabaseHelper {
     return res;
   }
 
-  Future<int> clearTransactions({String? uid}) async {
+  /// Số danh mục đang dùng (chưa xoá, chưa lưu trữ), cả chi tiêu lẫn thu nhập.
+  Future<int> countActiveCategories() async {
     final db = await instance.database;
-    final targetUid = uid ?? _currentUid;
-    final nowEpoch = DateTime.now().millisecondsSinceEpoch;
-    final res = await db.update(
-      'transactions',
-      {
-        'isDeleted': 1,
-        'updatedAt': nowEpoch,
-        'isSynced': 0,
-      },
-      where: 'uid = ? OR uid IS NULL',
-      whereArgs: [targetUid],
+    final rows = await db.rawQuery(
+      'SELECT COUNT(*) AS c FROM categories WHERE isDeleted = 0 AND isArchived = 0',
     );
-    return res;
+    return rows.first['c'] as int? ?? 0;
+  }
+
+  /// Các bảng chứa dữ liệu tài chính, bị xoá sạch khi người dùng chọn "Xoá toàn bộ dữ liệu".
+  /// Bảng `users` (tên, ảnh đại diện) và cài đặt trong SharedPreferences được giữ lại.
+  static const List<String> wipeableTables = [
+    'transactions',
+    'budgets',
+    'budget_alerts',
+    'savings_goals',
+    'savings_transactions',
+    'pending_transactions',
+    'app_notifications',
+    'ledger_categories',
+    'categories',
+    'ledgers',
+  ];
+
+  /// Xoá hẳn mọi dữ liệu tài chính rồi tạo lại sổ mặc định và danh mục mặc định,
+  /// đưa app về như lúc mới cài (giữ hồ sơ và cài đặt).
+  Future<void> wipeAllData() async {
+    final db = await instance.database;
+    await db.transaction((txn) async {
+      for (final table in wipeableTables) {
+        await txn.delete(table);
+      }
+    });
+    await _ensureDefaultLedgers(db);
+    await ensureDefaultCategories(localUid);
   }
 
   // --- HỒ SƠ NGƯỜI DÙNG TRÊN MÁY ---
