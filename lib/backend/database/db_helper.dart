@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
@@ -31,10 +32,41 @@ class DatabaseHelper {
   String? get _currentUid => localUid;
   String? get currentUid => localUid;
 
+  /// Phiên bản schema hiện tại. Bản sao lưu có version lớn hơn là của bản app mới hơn.
+  static const int schemaVersion = 23;
+  static const String _dbFileName = 'mousey.db';
+
+  /// Khác null trong lúc database tạm đóng để sao lưu / khôi phục
+  static Completer<void>? _maintenance;
+
   Future<Database> get database async {
+    while (_maintenance != null) {
+      await _maintenance!.future;
+    }
     if (_database != null) return _database!;
-    _database = await _initDB('mousey.db');
+    _database = await _initDB(_dbFileName);
     return _database!;
+  }
+
+  /// Đóng database, chạy [action] với đường dẫn file, lần gọi [database] sau sẽ mở lại.
+  /// Trong lúc đó mọi lần gọi [database] đều phải chờ, nên không ai ghi vào file đang được đọc/thay.
+  Future<T> runWithDatabaseClosed<T>(Future<T> Function(String dbPath) action) async {
+    await database; // khởi tạo databaseFactory (FFI trên desktop) và đổi tên file cũ nếu có
+    while (_maintenance != null) {
+      await _maintenance!.future;
+    }
+    final lock = Completer<void>();
+    _maintenance = lock;
+    try {
+      final db = _database;
+      _database = null;
+      await db?.close();
+      final path = join(await getDatabasesPath(), _dbFileName);
+      return await action(path);
+    } finally {
+      _maintenance = null;
+      lock.complete();
+    }
   }
 
   Future<Database> _initDB(String filePath) async {
@@ -49,7 +81,7 @@ class DatabaseHelper {
 
     final db = await openDatabase(
       path,
-      version: 23,
+      version: schemaVersion,
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
       onOpen: (db) async {

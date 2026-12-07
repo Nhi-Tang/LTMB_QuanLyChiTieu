@@ -2,7 +2,7 @@
 
 Ứng dụng Flutter giúp ghi chép thu chi, đặt ngân sách, theo dõi mục tiêu tiết kiệm và tự động
 ghi giao dịch từ thông báo ngân hàng. App chạy hoàn toàn offline, không cần tài khoản: mọi dữ liệu
-lưu trên máy (SQLite). Gỡ app là mất dữ liệu, nên dùng chức năng xuất Excel/CSV để sao lưu.
+lưu trên máy (SQLite). Gỡ app là mất dữ liệu, nên dùng chức năng **Sao lưu & khôi phục** để giữ dữ liệu.
 Mọi chức năng đều miễn phí.
 
 ## Tính năng
@@ -14,6 +14,8 @@ Mọi chức năng đều miễn phí.
 - **Tiết kiệm**: tạo mục tiêu, nạp/rút tiền, theo dõi tiến độ.
 - **Báo cáo**: biểu đồ chi tiêu theo danh mục, xu hướng 3–24 tháng, lọc theo khoảng thời gian.
 - **Xuất dữ liệu**: Excel và CSV, chia sẻ qua các app khác.
+- **Sao lưu & khôi phục**: gói toàn bộ dữ liệu và cài đặt vào một file `.zip` (lưu vào máy hoặc chia sẻ
+  lên Drive, email...), khôi phục lại khi gỡ app hoặc đổi máy.
 - **Thông báo ngân hàng (Android)**: đọc thông báo biến động số dư của MB Bank, MoMo, ZaloPay
   và các ngân hàng khác, tạo giao dịch chờ duyệt.
 - **Nhắc nhở**: nhắc ghi chép hằng ngày, trung tâm thông báo trong app.
