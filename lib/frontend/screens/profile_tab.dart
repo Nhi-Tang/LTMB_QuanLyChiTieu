@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../../backend/database/db_helper.dart';
 import '../../backend/models/user_model.dart';
+import '../../backend/services/daily_reminder_service.dart';
 import '../../backend/services/transaction_service.dart';
 import '../../core/widgets/asset_icon.dart';
 import '../../core/widgets/settings_tile.dart';
@@ -14,6 +15,7 @@ import '../widgets/notification/notification_settings_screen.dart';
 import '../widgets/notification/pending_inbox.dart';
 import '../widgets/export_options_bottom_sheet.dart';
 import '../widgets/profile/app_settings_sheets.dart';
+import '../widgets/profile/backup_restore_sheet.dart';
 import '../widgets/profile/delete_data_dialog.dart';
 import '../widgets/profile/edit_profile_dialog.dart';
 import '../widgets/profile/ledger_sheets.dart';
@@ -57,16 +59,25 @@ class _ProfileTabState extends State<ProfileTab> {
     super.initState();
     _loadPendingCount();
     _loadLedgers();
-    _loadBudgetAlertsSetting();
+    _loadToggleSettings();
   }
 
-  Future<void> _loadBudgetAlertsSetting() async {
+  Future<void> _loadToggleSettings() async {
     final prefs = await SharedPreferences.getInstance();
     if (mounted) {
       setState(() {
         _budgetAlertsEnabled = prefs.getBool('budget_alerts_enabled') ?? true;
+        _dailyReminderEnabled = prefs.getBool('daily_reminder_enabled') ?? true;
       });
     }
+  }
+
+  Future<void> _setDailyReminder(bool enabled) async {
+    setState(() => _dailyReminderEnabled = enabled);
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setBool('daily_reminder_enabled', enabled);
+    // scheduleDailyEveningReminder đọc lại cài đặt: bật thì đặt lịch, tắt thì huỷ lịch
+    await DailyReminderService.instance.scheduleDailyEveningReminder(uid: widget.currentUser.uid);
   }
 
   List<Map<String, dynamic>> _userLedgers = [];
@@ -238,14 +249,16 @@ class _ProfileTabState extends State<ProfileTab> {
                 title: Text(AppTranslations.tr(lang, 'bank_notification_settings'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
                 subtitle: Text('Vietcombank, MB, Techcombank, MoMo,...', style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
                 trailing: Icon(Icons.chevron_right, color: AppColors.grey500),
-                onTap: () {
-                  Navigator.push(
+                onTap: () async {
+                  await Navigator.push(
                     context,
                     MaterialPageRoute(
                       builder: (context) => NotificationSettingsScreen(
                       ),
                     ),
                   );
+                  // Màn cài đặt thông báo cũng bật/tắt nhắc nhở hằng ngày
+                  _loadToggleSettings();
                 },
               ),
             ],
@@ -318,9 +331,7 @@ class _ProfileTabState extends State<ProfileTab> {
                 title: Text(AppTranslations.tr(lang, 'daily_reminder'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
                 subtitle: Text(AppTranslations.tr(lang, 'reminder_subtitle'), style: TextStyle(fontSize: 12, color: AppColors.grey500)),
                 value: _dailyReminderEnabled,
-                onChanged: (val) {
-                  setState(() => _dailyReminderEnabled = val);
-                },
+                onChanged: _setDailyReminder,
               ),
               Divider(height: 1, color: AppColors.rule),
               SwitchListTile(
@@ -345,6 +356,14 @@ class _ProfileTabState extends State<ProfileTab> {
           const SizedBox(height: 8),
           SettingsTileGroup(
             children: [
+              SettingsTile(
+                leading: const AssetIcon('ui_dong_bo'),
+                title: Text(context.t('Sao lưu & khôi phục'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
+                subtitle: Text(context.t('Lưu toàn bộ dữ liệu ra file, khôi phục khi đổi máy'), style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
+                trailing: Icon(Icons.chevron_right, color: AppColors.grey500),
+                onTap: () => BackupRestoreSheet.show(context),
+              ),
+              Divider(height: 1, color: AppColors.rule),
               SettingsTile(
                 leading: const AssetIcon('ui_thung_rac'),
                 title: Text(AppTranslations.tr(lang, 'delete_all_data'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
