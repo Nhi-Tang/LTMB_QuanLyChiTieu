@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import '../../backend/models/transaction_model.dart';
+import '../../backend/models/recurring_transaction_model.dart';
 import '../../core/utils/money_input_formatter.dart';
 import '../../core/widgets/money_text.dart';
 import '../../core/widgets/category_icon.dart';
@@ -432,10 +433,21 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
                                       overflow: TextOverflow.ellipsis,
                                     ),
                                     const SizedBox(height: 2),
-                                    Text(
-                                      '${AppTranslations.trCategory(lang, item.category)} · ${_formatDateTime(item.date)}',
-                                      style: TextStyle(fontSize: 12, color: AppColors.textMuted),
-                                      overflow: TextOverflow.ellipsis,
+                                    Row(
+                                      children: [
+                                        // Giao dịch do khoản định kỳ tự ghi vào sổ
+                                        if (RecurringTransaction.isGeneratedId(item.id)) ...[
+                                          Icon(Icons.repeat_rounded, size: 13, color: AppColors.textMuted),
+                                          const SizedBox(width: 3),
+                                        ],
+                                        Expanded(
+                                          child: Text(
+                                            '${AppTranslations.trCategory(lang, item.category)} · ${_formatDateTime(item.date)}',
+                                            style: TextStyle(fontSize: 12, color: AppColors.textMuted),
+                                            overflow: TextOverflow.ellipsis,
+                                          ),
+                                        ),
+                                      ],
                                     ),
                                   ],
                                 ),

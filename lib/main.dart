@@ -3,6 +3,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'backend/database/db_helper.dart';
 import 'backend/models/user_model.dart';
 import 'backend/services/category_repository.dart';
+import 'backend/services/recurring_service.dart';
 import 'frontend/screens/home_screen.dart';
 import 'frontend/utils/app_language.dart';
 import 'frontend/theme/app_colors.dart';
@@ -128,6 +129,8 @@ class _AppStartGateState extends State<AppStartGate> {
   late final Future<UserModel> _userFuture =
       DatabaseHelper.instance.getOrCreateLocalUser().then((user) {
     CategoryRepository.instance.loadIconKeys();
+    // Ghi vào sổ các khoản định kỳ đã đến hạn (kể cả những lần lỡ khi không mở app)
+    RecurringService.instance.generateDue();
     return user;
   });
 

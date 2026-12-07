@@ -9,6 +9,7 @@ import '../models/app_notification_model.dart';
 import '../models/budget_model.dart';
 import '../models/category_model.dart';
 import '../models/pending_transaction_model.dart';
+import '../models/recurring_transaction_model.dart';
 import '../models/savings_goal_model.dart';
 import '../models/savings_transaction_model.dart';
 import '../models/transaction_model.dart';
@@ -33,7 +34,7 @@ class DatabaseHelper {
   String? get currentUid => localUid;
 
   /// Phiên bản schema hiện tại. Bản sao lưu có version lớn hơn là của bản app mới hơn.
-  static const int schemaVersion = 24;
+  static const int schemaVersion = 25;
   static const String _dbFileName = 'mousey.db';
 
   /// Khác null trong lúc database tạm đóng để sao lưu / khôi phục
@@ -293,6 +294,24 @@ class DatabaseHelper {
       await db.execute("CREATE INDEX IF NOT EXISTS idx_notifications_uid ON app_notifications(uid);");
       await db.execute("CREATE INDEX IF NOT EXISTS idx_notifications_isRead ON app_notifications(isRead);");
     } catch (_) {}
+
+    // v25: giao dịch định kỳ, app tự ghi vào sổ theo chu kỳ
+    await db.execute('''
+      CREATE TABLE IF NOT EXISTS recurring_transactions (
+        id TEXT PRIMARY KEY,
+        uid TEXT,
+        ledgerId TEXT NOT NULL,
+        title TEXT NOT NULL,
+        category TEXT NOT NULL,
+        amount REAL NOT NULL,
+        isExpense INTEGER NOT NULL DEFAULT 1,
+        frequency TEXT NOT NULL,
+        startDate TEXT NOT NULL,
+        generatedCount INTEGER NOT NULL DEFAULT 0,
+        isActive INTEGER NOT NULL DEFAULT 1,
+        updatedAt INTEGER
+      )
+    ''');
 
     // Bản cũ tự tạo 2 tài khoản mẫu (admin/user) chỉ có trong SQLite: xoá đi
     await db.execute('DROP TABLE IF EXISTS user_change');
@@ -1038,9 +1057,74 @@ class DatabaseHelper {
       );
       await txn.delete('budgets', where: 'ledgerId = ?', whereArgs: [ledgerId]);
       await txn.delete('transactions', where: 'ledgerId = ?', whereArgs: [ledgerId]);
+      await txn.delete('recurring_transactions', where: 'ledgerId = ?', whereArgs: [ledgerId]);
       await txn.delete('ledger_categories', where: 'ledgerId = ?', whereArgs: [ledgerId]);
       await txn.delete('ledgers', where: 'id = ? AND uid = ?', whereArgs: [ledgerId, targetUid]);
     });
+  }
+
+  // --- GIAO DỊCH ĐỊNH KỲ ---
+
+  /// Giao dịch định kỳ của người dùng; [ledgerId] null thì lấy ở mọi sổ.
+  Future<List<RecurringTransaction>> getRecurringTransactions({String? uid, String? ledgerId}) async {
+    final db = await instance.database;
+    final targetUid = uid ?? _currentUid;
+    final rows = await db.query(
+      'recurring_transactions',
+      where: ledgerId == null ? 'uid = ?' : 'uid = ? AND ledgerId = ?',
+      whereArgs: ledgerId == null ? [targetUid] : [targetUid, ledgerId],
+      orderBy: 'isActive DESC, updatedAt DESC',
+    );
+    return rows.map(RecurringTransaction.fromMap).toList();
+  }
+
+  Future<void> saveRecurringTransaction(RecurringTransaction rule) async {
+    final db = await instance.database;
+    await db.insert('recurring_transactions', rule.toMap(), conflictAlgorithm: ConflictAlgorithm.replace);
+  }
+
+  /// Xoá giao dịch định kỳ. Các giao dịch đã ghi vào sổ trước đó vẫn giữ lại.
+  Future<void> deleteRecurringTransaction(String id) async {
+    final db = await instance.database;
+    await db.delete('recurring_transactions', where: 'id = ?', whereArgs: [id]);
+  }
+
+  /// Số lần tối đa ghi cho một giao dịch định kỳ trong một lượt, phòng trường hợp
+  /// ngày giờ máy bị chỉnh sai làm sinh ra hàng nghìn giao dịch.
+  static const int maxRecurringCatchUp = 400;
+
+  /// Ghi vào sổ mọi lần đã đến hạn (tính đến [now]) của các giao dịch định kỳ đang chạy,
+  /// kể cả những lần bị lỡ khi không mở app. Trả về các giao dịch vừa ghi.
+  Future<List<TransactionItem>> generateDueRecurringTransactions({DateTime? now, String? uid}) async {
+    final db = await instance.database;
+    final targetUid = uid ?? _currentUid;
+    final until = now ?? DateTime.now();
+    final created = <TransactionItem>[];
+
+    await db.transaction((txn) async {
+      final rows = await txn.query('recurring_transactions',
+          where: 'uid = ? AND isActive = 1', whereArgs: [targetUid]);
+      for (final rule in rows.map(RecurringTransaction.fromMap)) {
+        var count = rule.generatedCount;
+        var written = 0;
+        while (written < maxRecurringCatchUp && !rule.occurrenceAt(count).isAfter(until)) {
+          final tx = rule.transactionAt(count);
+          // Id cố định theo từng lần: lần nào đã có (kể cả đã bị người dùng xoá) thì bỏ qua
+          final exists = await txn.query('transactions', columns: ['id'], where: 'id = ?', whereArgs: [tx.id], limit: 1);
+          if (exists.isEmpty) {
+            await txn.insert('transactions', tx.toMap());
+            created.add(tx);
+          }
+          count++;
+          written++;
+        }
+        if (count != rule.generatedCount) {
+          await txn.update('recurring_transactions', {'generatedCount': count},
+              where: 'id = ?', whereArgs: [rule.id]);
+        }
+      }
+    });
+    return created;
   }
 
   // --- TRANSACTIONS DAO METHODS (ISOLATED BY UID & LEDGER) ---
@@ -1139,6 +1223,7 @@ class DatabaseHelper {
     'app_notifications',
     'ledger_categories',
     'categories',
+    'recurring_transactions',
     'ledgers',
   ];
 
