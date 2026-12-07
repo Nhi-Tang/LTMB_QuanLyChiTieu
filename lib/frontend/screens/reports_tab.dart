@@ -33,9 +33,9 @@ class _ReportsTabState extends State<ReportsTab> {
     return widget.transactions.where((t) {
       if (t.isDeleted) return false;
       if (_reportTypeIndex == 0) {
-        if (t.kind != 'expense' && t.kind != 'transfer_out') return false;
+        if (!t.isExpense) return false;
       } else {
-        if (t.kind != 'income' && t.kind != 'received') return false;
+        if (t.isExpense) return false;
       }
       if (_selectedCategoryFilter != 'Tất cả' && t.category != _selectedCategoryFilter) {
         return false;

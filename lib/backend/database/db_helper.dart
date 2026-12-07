@@ -33,7 +33,7 @@ class DatabaseHelper {
   String? get currentUid => localUid;
 
   /// Phiên bản schema hiện tại. Bản sao lưu có version lớn hơn là của bản app mới hơn.
-  static const int schemaVersion = 23;
+  static const int schemaVersion = 24;
   static const String _dbFileName = 'mousey.db';
 
   /// Khác null trong lúc database tạm đóng để sao lưu / khôi phục
@@ -695,6 +695,21 @@ class DatabaseHelper {
         await db.rawUpdate("UPDATE OR IGNORE users SET email = REPLACE(email, '@piggysmart.com', '@mousey.com') WHERE email LIKE '%@piggysmart.com'");
       } catch (_) {}
     }
+    if (oldVersion < 24) {
+      await migrateRemoveTransfers(db);
+    }
+  }
+
+  /// Migration v24: bỏ chức năng chuyển tiền, sổ chỉ còn chi tiêu và thu nhập.
+  /// Giao dịch chuyển tiền cũ (transfer_out, transfer_internal, received) thành
+  /// chi tiêu hoặc thu nhập theo chiều tiền; danh mục giả "Chuyển tiền" thành "Khác".
+  static Future<void> migrateRemoveTransfers(DatabaseExecutor db) async {
+    await db.rawUpdate(
+      "UPDATE transactions SET kind = CASE WHEN is_expense = 1 THEN 'expense' ELSE 'income' END, "
+      "transferGroupId = NULL WHERE kind IS NULL OR kind NOT IN ('expense', 'income') OR transferGroupId IS NOT NULL",
+    );
+    await db.rawUpdate("UPDATE transactions SET category = 'Khác' WHERE category = 'Chuyển tiền'");
+    await db.rawUpdate("UPDATE pending_transactions SET suggestedCategoryId = 'Khác' WHERE suggestedCategoryId = 'Chuyển tiền'");
   }
 
   static Future<void> _ensureBudgetAlertsColumns(Database db) async {

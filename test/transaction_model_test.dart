@@ -12,22 +12,26 @@ Map<String, dynamic> _row({required int isExpense, String? kind, String category
     };
 
 void main() {
-  test('kind ngược với is_expense thì suy lại từ is_expense', () {
-    // Giao dịch đã đổi sang thu nhập ở máy khác nhưng kind cũ vẫn là expense
+  test('loại giao dịch luôn theo is_expense, bỏ qua cột kind lệch', () {
     expect(TransactionItem.fromMap(_row(isExpense: 0, kind: 'expense')).kind, 'income');
     expect(TransactionItem.fromMap(_row(isExpense: 1, kind: 'income', category: 'Ăn uống')).kind, 'expense');
   });
 
-  test('giữ nguyên kind hợp lệ, kể cả chuyển tiền', () {
-    expect(TransactionItem.fromMap(_row(isExpense: 0, kind: 'received')).kind, 'received');
-    expect(TransactionItem.fromMap(_row(isExpense: 1, kind: 'transfer_internal', category: 'Chuyển tiền')).kind,
-        'transfer_internal');
-    expect(TransactionItem.fromMap(_row(isExpense: 1, kind: 'transfer_out', category: 'Chuyển tiền')).kind,
-        'transfer_out');
+  test('loại chuyển tiền cũ đọc thành chi tiêu / thu nhập', () {
+    expect(TransactionItem.fromMap(_row(isExpense: 0, kind: 'received')).kind, 'income');
+    expect(TransactionItem.fromMap(_row(isExpense: 1, kind: 'transfer_out')).kind, 'expense');
+    expect(TransactionItem.fromMap(_row(isExpense: 1, kind: 'transfer_internal')).kind, 'expense');
+    expect(TransactionItem.fromMap(_row(isExpense: 0, kind: 'transfer_internal')).kind, 'income');
   });
 
   test('thiếu kind thì suy từ is_expense', () {
     expect(TransactionItem.fromMap(_row(isExpense: 0)).kind, 'income');
     expect(TransactionItem.fromMap(_row(isExpense: 1, category: 'Ăn uống')).kind, 'expense');
+  });
+
+  test('ghi kind đúng với chiều tiền', () {
+    final item = TransactionItem.fromMap(_row(isExpense: 1, kind: 'transfer_out'));
+    expect(item.toMap()['kind'], 'expense');
+    expect(item.copyWith(isExpense: false).kind, 'income');
   });
 }

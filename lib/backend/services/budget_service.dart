@@ -71,7 +71,7 @@ class BudgetService extends ChangeNotifier {
 
     double totalSpent = 0.0;
     for (var t in transactions) {
-      if (t.isDeleted || (t.kind != 'expense' && t.kind != 'transfer_out')) continue;
+      if (t.isDeleted || !t.isExpense) continue;
       if (t.date.year != year || t.date.month != m) continue;
 
       // Tiền chuyển sang quỹ tiết kiệm không phải chi tiêu, không tính vào ngân sách
