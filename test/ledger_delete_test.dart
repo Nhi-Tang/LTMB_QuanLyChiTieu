@@ -85,4 +85,38 @@ void main() {
     await db.renameLedger(id, 'Tên mới', uid: uid);
     expect((await db.getLedgerById(id, uid: uid))!['name'], 'Tên mới');
   }, skip: !supported);
+
+  test('migration v24: giao dịch chuyển tiền cũ thành chi tiêu / thu nhập', () async {
+    final d = await db.database;
+    final now = DateTime.now().millisecondsSinceEpoch;
+    Future<void> insert(String id, int isExpense, String kind, String category) => d.insert('transactions', {
+          'id': id, 'title': id, 'category': category, 'amount': 1000, 'is_expense': isExpense,
+          'date': DateTime.now().toIso8601String(), 'updatedAt': now, 'uid': uid,
+          'ledgerId': 'default_$uid', 'kind': kind, 'transferGroupId': 'g1',
+        });
+    await insert('mig_out', 1, 'transfer_out', 'Chuyển tiền');
+    await insert('mig_internal_out', 1, 'transfer_internal', 'Chuyển tiền');
+    await insert('mig_internal_in', 0, 'transfer_internal', 'Chuyển tiền');
+    await insert('mig_received', 0, 'received', 'Lương');
+    await d.insert('pending_transactions', {
+      'id': 'mig_pending', 'uid': uid, 'type': 'unknown', 'amount': 1000, 'bankName': 'MB',
+      'occurredAt': DateTime.now().toIso8601String(), 'fingerprint': 'mig_fp', 'status': 'pending',
+      'suggestedCategoryId': 'Chuyển tiền', 'suggestionConfidence': 'high',
+      'createdAt': DateTime.now().toIso8601String(),
+    });
+
+    await DatabaseHelper.migrateRemoveTransfers(d);
+
+    Future<Map<String, Object?>> row(String id) async =>
+        (await d.query('transactions', where: 'id = ?', whereArgs: [id])).first;
+    expect((await row('mig_out'))['kind'], 'expense');
+    expect((await row('mig_internal_out'))['kind'], 'expense');
+    expect((await row('mig_internal_in'))['kind'], 'income');
+    expect((await row('mig_received'))['kind'], 'income');
+    expect((await row('mig_out'))['category'], 'Khác');
+    expect((await row('mig_received'))['category'], 'Lương');
+    expect((await row('mig_out'))['transferGroupId'], isNull);
+    final pending = (await d.query('pending_transactions', where: 'id = ?', whereArgs: ['mig_pending'])).first;
+    expect(pending['suggestedCategoryId'], 'Khác');
+  }, skip: !supported);
 }

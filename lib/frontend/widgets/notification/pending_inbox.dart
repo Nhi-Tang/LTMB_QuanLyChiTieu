@@ -143,22 +143,7 @@ class _PendingInboxSheetState extends State<PendingInboxSheet> {
 
   void _showCategoryPicker(PendingTransactionModel item, bool isExpense, Function(String) onSelect) {
     // Chọn mảng danh mục dựa theo loại hiện tại (isExpense)
-    final List<CategoryModel> cats = isExpense ? _expenseCategories : _incomeCategories;
-
-    // Bổ sung tự động danh mục 'Chuyển tiền' (Không có trong Expense/Income thường)
-    final transferCat = CategoryModel(
-      name: 'Chuyển tiền',
-      iconKey: 'swap_horiz',
-      type: 'expense',
-      sortOrder: 999,
-      isDefault: true,
-      isArchived: false,
-      createdAt: DateTime.now().toIso8601String(),
-      updatedAt: DateTime.now().toIso8601String(),
-    );
-
-    // Mở rộng mảng
-    final displayCats = [...cats, transferCat];
+    final List<CategoryModel> displayCats = isExpense ? _expenseCategories : _incomeCategories;
 
     showModalBottomSheet(
       context: context,
@@ -496,7 +481,6 @@ class _PendingInboxSheetState extends State<PendingInboxSheet> {
                                     // tránh lưu khoản chi với danh mục thu nhập (vd. Lương)
                                     final current = _categoryOverrides[item.id];
                                     final keep = current != null &&
-                                        current != 'Chuyển tiền' &&
                                         _expenseCategories.any((c) => c.name == current);
                                     if (!keep) _categoryOverrides[item.id] = 'Khác';
                                   });
@@ -510,17 +494,6 @@ class _PendingInboxSheetState extends State<PendingInboxSheet> {
                                   setState(() {
                                     _typeOverrides[item.id] = 'income';
                                     _categoryOverrides[item.id] = 'Khác';
-                                  });
-                                },
-                              ),
-                              ListTile(
-                                leading: Icon(Icons.swap_horiz, color: AppColors.ink),
-                                title: Text(context.t('Chuyển khoản (Không tính vào tổng)')),
-                                onTap: () {
-                                  Navigator.pop(ctx);
-                                  setState(() {
-                                    _typeOverrides[item.id] = 'expense';
-                                    _categoryOverrides[item.id] = 'Chuyển tiền';
                                   });
                                 },
                               ),

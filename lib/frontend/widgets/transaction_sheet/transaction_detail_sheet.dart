@@ -55,10 +55,6 @@ class _TransactionDetailSheetState extends State<_TransactionDetailSheet> {
 
   TransactionItem get _item => widget.item;
 
-  /// Giao dịch chuyển tiền gắn với cặp giao dịch khác nên giữ nguyên danh mục
-  bool get _canChangeCategory =>
-      _item.transferGroupId == null && _item.kind != 'transfer_internal' && _item.kind != 'transfer_out';
-
   @override
   void initState() {
     super.initState();
@@ -167,9 +163,9 @@ class _TransactionDetailSheetState extends State<_TransactionDetailSheet> {
               ),
               const SizedBox(height: 16),
 
-              // Danh mục: chạm để đổi (trừ giao dịch chuyển tiền)
+              // Danh mục: chạm để đổi
               InkWell(
-                onTap: _canChangeCategory && !_isSaving ? _pickCategory : null,
+                onTap: _isSaving ? null : _pickCategory,
                 borderRadius: BorderRadius.circular(12),
                 child: Row(
                   children: [
@@ -190,13 +186,13 @@ class _TransactionDetailSheetState extends State<_TransactionDetailSheet> {
                             overflow: TextOverflow.ellipsis,
                           ),
                           Text(
-                            _canChangeCategory ? context.t('Chạm để đổi danh mục') : context.t('Danh mục cố định'),
+                            context.t('Chạm để đổi danh mục'),
                             style: TextStyle(fontSize: 12, color: AppColors.grey500),
                           ),
                         ],
                       ),
                     ),
-                    if (_canChangeCategory) Icon(Icons.chevron_right_rounded, color: AppColors.grey500),
+                    Icon(Icons.chevron_right_rounded, color: AppColors.grey500),
                   ],
                 ),
               ),
