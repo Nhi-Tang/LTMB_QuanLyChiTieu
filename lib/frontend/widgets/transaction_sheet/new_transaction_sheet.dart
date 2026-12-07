@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import '../../../backend/models/transaction_model.dart';
+import '../../../backend/models/recurring_transaction_model.dart';
+import '../../../backend/services/recurring_service.dart';
 import '../../../backend/services/transaction_service.dart';
+import '../recurring/frequency_picker.dart';
 import '../../screens/budgets_screen.dart';
 import '../../screens/receipt_camera_screen.dart';
 import '../app_alert_dialog.dart';
@@ -56,6 +59,8 @@ class _NewTransactionSheetState extends State<NewTransactionSheet> {
   String _selectedCategory = 'Ăn uống';
   DateTime _selectedDate = DateTime.now();
   String _note = '';
+  /// Chu kỳ lặp; null là giao dịch thường (chỉ chọn được khi thêm mới)
+  RecurringFrequency? _repeat;
 
   @override
   void initState() {
@@ -122,11 +127,18 @@ class _NewTransactionSheetState extends State<NewTransactionSheet> {
       date: _selectedDate,
     );
 
-    widget.onSave(item);
     final messenger = ScaffoldMessenger.of(context);
-    final message = widget.editingTransaction != null
-        ? context.t('Đã cập nhật giao dịch thành công!')
-        : context.t('Đã lưu giao dịch mới thành công!');
+    final String message;
+    if (_repeat != null && widget.editingTransaction == null) {
+      // Lần đầu (ngày đang chọn) được ghi vào sổ ngay nếu đã đến hạn, các lần sau app tự ghi
+      RecurringService.instance.createFrom(item, _repeat!);
+      message = context.t('Đã tạo giao dịch định kỳ!');
+    } else {
+      widget.onSave(item);
+      message = widget.editingTransaction != null
+          ? context.t('Đã cập nhật giao dịch thành công!')
+          : context.t('Đã lưu giao dịch mới thành công!');
+    }
     Navigator.pop(context);
     // Thông báo tự ẩn, không chặn màn hình để ghi tiếp khoản sau ngay
     showSuccessSnackBar(messenger, message);
@@ -151,6 +163,11 @@ class _NewTransactionSheetState extends State<NewTransactionSheet> {
     if (result != null && mounted) {
       setState(() => _note = result);
     }
+  }
+
+  Future<void> _pickRepeat() async {
+    final picked = await showFrequencyPicker(context, selected: _repeat);
+    if (picked != null && mounted) setState(() => _repeat = picked.value);
   }
 
   Future<void> _pickDate() async {
@@ -291,6 +308,37 @@ class _NewTransactionSheetState extends State<NewTransactionSheet> {
                       ),
                     ),
                   ),
+                  // Lặp lại: chỉ khi thêm mới
+                  if (widget.editingTransaction == null)
+                    InkWell(
+                      onTap: _pickRepeat,
+                      child: Container(
+                        width: double.infinity,
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: AppColors.rule))),
+                        child: Row(
+                          children: [
+                            Icon(Icons.repeat_rounded, size: 18,
+                                color: _repeat != null ? AppColors.ink : AppColors.textMuted),
+                            const SizedBox(width: 6),
+                            Text('${context.t('Lặp lại')}: ',
+                                style: TextStyle(fontSize: 15, color: AppColors.textMuted)),
+                            Expanded(
+                              child: Text(
+                                frequencyLabel(context, _repeat),
+                                style: TextStyle(
+                                  fontSize: 15,
+                                  color: _repeat != null ? AppColors.ink : AppColors.unselectedTab,
+                                  fontWeight: _repeat != null ? FontWeight.w600 : FontWeight.normal,
+                                ),
+                                overflow: TextOverflow.ellipsis,
+                              ),
+                            ),
+                            Icon(Icons.chevron_right, color: AppColors.textMuted, size: 20),
+                          ],
+                        ),
+                      ),
+                    ),
                   const SizedBox(height: 16),
                 ],
               ),
