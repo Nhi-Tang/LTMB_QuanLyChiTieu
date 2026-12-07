@@ -191,7 +191,7 @@ class _LinkedCategoriesScreenState extends State<LinkedCategoriesScreen> {
     return Scaffold(
       backgroundColor: AppColors.backgroundCream,
       appBar: LinkedCategoriesHeader(
-        title: context.t('Quản lý & Liên kết danh mục'),
+        title: context.t('Quản lý và liên kết danh mục'),
       ),
       body: Column(
         children: [
