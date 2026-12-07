@@ -7,7 +7,7 @@ import '../../theme/app_colors.dart';
 import '../../utils/app_language.dart';
 import 'category_grid.dart';
 
-/// Sheet xem & sửa một giao dịch: đổi danh mục, ghi chú, số tiền hoặc xoá.
+/// Sheet xem và sửa một giao dịch: đổi danh mục, ghi chú, số tiền hoặc xoá.
 /// [onUpdated] / [onDeleted] chạy sau khi đã lưu vào sổ, để màn gọi cập nhật danh sách của nó.
 Future<void> showTransactionDetailSheet(
   BuildContext context,
