@@ -291,7 +291,9 @@ class BackupService {
       final preview = BackupPreview(
         contents: contents,
         transactionCount: await count('SELECT COUNT(*) FROM transactions WHERE isDeleted = 0'),
-        ledgerCount: await count('SELECT COUNT(*) FROM ledgers'),
+        // Chỉ đếm sổ người dùng thấy (bỏ sổ đã xoá và sổ mặc định cũ của dữ liệu không có uid)
+        ledgerCount: await count(
+            "SELECT COUNT(*) FROM ledgers WHERE isDeleted = 0 AND uid = '${DatabaseHelper.localUid}'"),
         savingsGoalCount: tables.contains('savings_goals')
             ? await count('SELECT COUNT(*) FROM savings_goals')
             : 0,

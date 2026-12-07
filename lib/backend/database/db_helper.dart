@@ -974,23 +974,60 @@ class DatabaseHelper {
     return ledgerId;
   }
 
-  Future<int> deleteLedger(String ledgerId, {String? uid}) async {
+  Future<int> renameLedger(String ledgerId, String name, {String? uid}) async {
     final db = await instance.database;
     final targetUid = uid ?? _currentUid;
-    final nowEpoch = DateTime.now().millisecondsSinceEpoch;
-
-    final res = await db.update(
+    return db.update(
       'ledgers',
-      {
-        'isDeleted': 1,
-        'updatedAt': nowEpoch,
-        'isSynced': 0,
-      },
+      {'name': name, 'updatedAt': DateTime.now().millisecondsSinceEpoch},
       where: 'id = ? AND uid = ?',
       whereArgs: [ledgerId, targetUid],
     );
+  }
 
-    return res;
+  /// Số dữ liệu đang có trong một sổ, để báo trước khi xoá sổ.
+  Future<({int transactions, int budgets, int savingsGoals})> countLedgerData(String ledgerId) async {
+    final db = await instance.database;
+    Future<int> count(String table) async => Sqflite.firstIntValue(await db.rawQuery(
+          'SELECT COUNT(*) FROM $table WHERE ledgerId = ? AND isDeleted = 0',
+          [ledgerId],
+        )) ?? 0;
+    return (
+      transactions: await count('transactions'),
+      budgets: await count('budgets'),
+      savingsGoals: await count('savings_goals'),
+    );
+  }
+
+  /// Xoá hẳn một sổ cùng mọi dữ liệu của nó: giao dịch, ngân sách (và cảnh báo),
+  /// mục tiêu tiết kiệm (và lịch sử nạp/rút), liên kết danh mục.
+  /// Sổ mặc định không xoá được vì nó còn gom dữ liệu cũ không có ledgerId.
+  Future<void> deleteLedgerWithData(String ledgerId, {String? uid}) async {
+    final db = await instance.database;
+    final targetUid = uid ?? _currentUid;
+
+    await db.transaction((txn) async {
+      final rows = await txn.query('ledgers',
+          columns: ['isDefault'], where: 'id = ? AND uid = ?', whereArgs: [ledgerId, targetUid]);
+      if (rows.isEmpty) return;
+      if ((rows.first['isDefault'] as int? ?? 0) == 1) {
+        throw StateError('Default ledger cannot be deleted');
+      }
+
+      await txn.rawDelete(
+        'DELETE FROM savings_transactions WHERE goal_id IN (SELECT id FROM savings_goals WHERE ledgerId = ?)',
+        [ledgerId],
+      );
+      await txn.delete('savings_goals', where: 'ledgerId = ?', whereArgs: [ledgerId]);
+      await txn.rawDelete(
+        'DELETE FROM budget_alerts WHERE budgetId IN (SELECT id FROM budgets WHERE ledgerId = ?)',
+        [ledgerId],
+      );
+      await txn.delete('budgets', where: 'ledgerId = ?', whereArgs: [ledgerId]);
+      await txn.delete('transactions', where: 'ledgerId = ?', whereArgs: [ledgerId]);
+      await txn.delete('ledger_categories', where: 'ledgerId = ?', whereArgs: [ledgerId]);
+      await txn.delete('ledgers', where: 'id = ? AND uid = ?', whereArgs: [ledgerId, targetUid]);
+    });
   }
 
   // --- TRANSACTIONS DAO METHODS (ISOLATED BY UID & LEDGER) ---
