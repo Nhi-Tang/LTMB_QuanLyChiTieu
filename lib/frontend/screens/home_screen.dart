@@ -3,6 +3,7 @@ import '../../backend/models/transaction_model.dart';
 import '../../backend/models/user_model.dart';
 import '../../backend/services/bank_notification_listener_manager.dart';
 import '../../backend/services/avatar_service.dart';
+import '../../backend/services/recurring_service.dart';
 import '../../backend/services/daily_reminder_service.dart';
 import '../../backend/services/transaction_service.dart';
 import '../../backend/services/totals_calculator.dart';
@@ -79,6 +80,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
     // Rời app: đặt lại lịch nhắc tối để nội dung có số giao dịch chờ xác nhận mới nhất
     if (state == AppLifecycleState.paused) {
       DailyReminderService.instance.scheduleDailyEveningReminder(uid: _currentUser.uid);
+    }
+    // Quay lại app (có thể đã qua ngày mới): ghi các khoản định kỳ vừa đến hạn
+    if (state == AppLifecycleState.resumed) {
+      RecurringService.instance.generateDue();
     }
   }
 

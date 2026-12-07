@@ -4,10 +4,12 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../../backend/database/db_helper.dart';
 import '../../backend/models/user_model.dart';
 import '../../backend/services/daily_reminder_service.dart';
+import '../../backend/services/recurring_service.dart';
 import '../../backend/services/transaction_service.dart';
 import '../../core/widgets/asset_icon.dart';
 import '../../core/widgets/settings_tile.dart';
 import '../theme/app_colors.dart';
+import 'recurring_transactions_screen.dart';
 import '../theme/app_theme.dart';
 import '../utils/app_translations.dart';
 import '../widgets/app_alert_dialog.dart';
@@ -51,6 +53,7 @@ class _ProfileTabState extends State<ProfileTab> {
 
   int _pendingCount = 0;
   int? _categoryCount;
+  int? _recurringCount;
   String _appVersion = '';
 
   static Color get accentBeige => AppColors.accentBeige;
@@ -65,6 +68,29 @@ class _ProfileTabState extends State<ProfileTab> {
     _loadToggleSettings();
     _loadCategoryCount();
     _loadAppVersion();
+    // Vừa tạo giao dịch định kỳ ở màn ghi sổ thì số khoản ở đây cập nhật theo
+    TransactionService.instance.addListener(_loadRecurringCount);
+  }
+
+  @override
+  void dispose() {
+    TransactionService.instance.removeListener(_loadRecurringCount);
+    super.dispose();
+  }
+
+  Future<void> _loadRecurringCount() async {
+    final count = await RecurringService.instance.countActive(ledgerId: TransactionService.instance.currentLedgerId);
+    if (mounted) setState(() => _recurringCount = count);
+  }
+
+  Future<void> _openRecurring() async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute(
+        builder: (context) => RecurringTransactionsScreen(ledgerId: TransactionService.instance.currentLedgerId),
+      ),
+    );
+    _loadRecurringCount();
   }
 
   Future<void> _loadCategoryCount() async {
@@ -119,6 +145,8 @@ class _ProfileTabState extends State<ProfileTab> {
         _activeLedgerName = currentName;
       });
     }
+    // Số giao dịch định kỳ tính theo sổ đang dùng
+    _loadRecurringCount();
   }
 
   Future<void> _loadPendingCount() async {
@@ -292,6 +320,20 @@ class _ProfileTabState extends State<ProfileTab> {
                 subtitle: Text(_categoryCount == null ? '' : context.t('{count} danh mục', {'count': _categoryCount}), style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
                 trailing: Icon(Icons.chevron_right, color: AppColors.grey500),
                 onTap: _showCategoriesManagerSheet,
+              ),
+              Divider(height: 1, color: AppColors.rule),
+              SettingsTile(
+                leading: const AssetIcon('cat_hoa_don'),
+                title: Text(context.t('Giao dịch định kỳ'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
+                subtitle: Text(
+                  (_recurringCount ?? 0) > 0
+                      ? context.t('{count} khoản đang tự ghi vào sổ', {'count': _recurringCount})
+                      : context.t('Tiền nhà, điện nước, lương... tự ghi vào sổ'),
+                  style: TextStyle(fontSize: 12, color: AppColors.grey500),
+                  overflow: TextOverflow.ellipsis,
+                ),
+                trailing: Icon(Icons.chevron_right, color: AppColors.grey500),
+                onTap: _openRecurring,
               ),
               Divider(height: 1, color: AppColors.rule),
               SettingsTile(
