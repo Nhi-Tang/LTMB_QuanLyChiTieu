@@ -59,7 +59,7 @@ class _TransactionDetailSheetState extends State<_TransactionDetailSheet> {
   void initState() {
     super.initState();
     _category = _item.category;
-    _titleController = TextEditingController(text: _item.title.isNotEmpty ? _item.title : _item.category);
+    _titleController = TextEditingController(text: context.tTitle(_item));
     _amountController = TextEditingController(text: formatMoney(_item.amount));
   }
 
@@ -68,6 +68,13 @@ class _TransactionDetailSheetState extends State<_TransactionDetailSheet> {
     _titleController.dispose();
     _amountController.dispose();
     super.dispose();
+  }
+
+  // Ô ghi chú trống hoặc chỉ là tên danh mục (bản dịch hay tiếng Việt) thì lưu
+  // tên danh mục gốc, để tên giao dịch luôn dịch theo ngôn ngữ đang dùng.
+  bool _isDefaultTitle(String text) {
+    final s = text.trim();
+    return s.isEmpty || s == _category || s == context.tCategory(_category);
   }
 
   String _formatDateTime(DateTime date) {
@@ -88,7 +95,7 @@ class _TransactionDetailSheetState extends State<_TransactionDetailSheet> {
     if (picked == null || picked == _category || !mounted) return;
     setState(() {
       // Ghi chú đang là tên danh mục cũ (mặc định khi thêm) thì đổi theo danh mục mới
-      if (_titleController.text.trim() == _category) _titleController.text = picked;
+      if (_isDefaultTitle(_titleController.text)) _titleController.text = context.tCategory(picked);
       _category = picked;
     });
   }
@@ -116,7 +123,7 @@ class _TransactionDetailSheetState extends State<_TransactionDetailSheet> {
 
     setState(() => _isSaving = true);
     final updatedTx = _item.copyWith(
-      title: newTitle.isNotEmpty ? newTitle : _category,
+      title: _isDefaultTitle(newTitle) ? _category : newTitle,
       category: _category,
       amount: newAmount,
     );

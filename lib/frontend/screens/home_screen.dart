@@ -125,12 +125,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
       },
     );
     if (!saved || !mounted) return;
-    showAppAlertDialog(
-      context: context,
-      title: context.t('Thành công'),
-      message: context.t('Đã lưu giao dịch mới thành công!'),
-      isSuccess: true,
-    );
+    showSuccessSnackBar(ScaffoldMessenger.of(context), context.t('Đã lưu giao dịch mới thành công!'));
   }
 
   @override
@@ -181,7 +176,7 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
             ),
             SavingsTab(
               selectedAvatarKey: _selectedAvatarKey,
-              userName: _currentUser.name,
+              userName: context.tUserName(_currentUser.name),
             ),
             ReportsTab(
               transactions: _transactions,

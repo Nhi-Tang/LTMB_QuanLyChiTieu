@@ -53,7 +53,7 @@ void showLedgerPickerSheet(
                   contentPadding: const EdgeInsets.only(left: 16, right: 4),
                   leading: const AssetIcon('ui_sach'),
                   title: Text(
-                    name,
+                    context.tLedger(name),
                     style: const TextStyle(fontWeight: FontWeight.w600),
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -70,10 +70,10 @@ void showLedgerPickerSheet(
                           Navigator.pop(ctx);
                           if (action == 'rename') {
                             showRenameLedgerDialog(context,
-                                uid: uid, ledgerId: id, currentName: name, onLedgersChanged: onLedgersChanged);
+                                uid: uid, ledgerId: id, currentName: context.tLedger(name), onLedgersChanged: onLedgersChanged);
                           } else if (action == 'delete') {
                             showDeleteLedgerDialog(context,
-                                uid: uid, ledgerId: id, name: name, onLedgersChanged: onLedgersChanged);
+                                uid: uid, ledgerId: id, name: context.tLedger(name), onLedgersChanged: onLedgersChanged);
                           }
                         },
                         itemBuilder: (_) => [

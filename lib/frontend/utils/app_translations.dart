@@ -879,10 +879,19 @@ class AppTranslations {
 
   /// Sổ mặc định được lưu với tên 'Sổ cá nhân 1'; sổ người dùng tự đặt tên giữ nguyên.
   static String trLedger(String langCode, String ledger) {
-    if (ledger == 'Sổ cá nhân 1' || ledger == 'default_ledger') {
+    if (ledger == 'default_ledger' || _isAnyTranslationOf('Sổ cá nhân 1', ledger)) {
       return text(langCode, 'Sổ cá nhân 1');
     }
     return ledger;
+  }
+
+  /// Tên mặc định của hồ sơ được lưu theo ngôn ngữ lúc tạo, nên coi mọi bản dịch
+  /// của "Người dùng" (và 'User' cũ) là tên mặc định.
+  static bool isDefaultUserName(String name) => _isAnyTranslationOf('Người dùng', name);
+
+  static bool _isAnyTranslationOf(String viText, String value) {
+    final s = value.trim();
+    return s == viText || (appTexts[viText]?.contains(s) ?? false);
   }
 
   static String formatBudgetAlertMessage(String langCode, String type, Map<String, dynamic> params, String dedupeKey) {

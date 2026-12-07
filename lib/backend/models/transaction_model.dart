@@ -29,6 +29,14 @@ class TransactionItem {
   /// Vẫn ghi vào cột `kind` để dữ liệu cũ và bản sao lưu đọc được.
   String get kind => isExpense ? 'expense' : 'income';
 
+  /// Ghi chú người dùng tự nhập. Khi không nhập, app lưu tên danh mục
+  /// (tiếng Việt) vào [title]; trường hợp đó coi như không có ghi chú để
+  /// khi hiển thị thì dùng tên danh mục đã dịch theo ngôn ngữ hiện tại.
+  String get note {
+    final s = title.trim();
+    return s == category ? '' : s;
+  }
+
   Map<String, dynamic> toMap() {
     return {
       'id': id,

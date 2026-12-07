@@ -29,6 +29,7 @@ const Map<String, List<String>> appTexts = {
   'tháng {month}/{year}': ['{month}/{year}', '{year}年{month}月', '{year}年{month}月', '{year}년 {month}월'],
   '{range}t': ['{range}m', '{range}ヶ月', '{range}个月', '{range}개월'],
   'Người dùng': ['User', 'ユーザー', '用户', '사용자'],
+  'Tên và ảnh đại diện': ['Name and profile picture', '名前とプロフィール画像', '名字和头像', '이름 및 프로필 사진'],
   'Sổ cá nhân 1': ['Personal book 1', '個人帳簿1', '个人账本1', '개인 장부 1'],
 
   // Giao dịch
@@ -344,6 +345,16 @@ const Map<String, List<String>> appTexts = {
   'Hành động này không thể hoàn tác!': ['This cannot be undone!', 'この操作は元に戻せません！', '此操作无法撤销！', '되돌릴 수 없어요!'],
   'Đã xoá sổ "{name}"': ['Deleted "{name}"', '「{name}」を削除しました', '已删除“{name}”', '"{name}"을(를) 삭제했어요'],
   'Không thể xoá sổ mặc định.': ["The default book can't be deleted.", 'デフォルトの帳簿は削除できません。', '无法删除默认账本。', '기본 장부는 삭제할 수 없어요.'],
+
+  // Lọc giao dịch
+  'Thời gian': ['Time period', '期間', '时间', '기간'],
+  'Tất cả thời gian': ['All time', '全期間', '全部时间', '전체 기간'],
+  'Năm nay': ['This year', '今年', '今年', '올해'],
+  'Tất cả danh mục': ['All categories', 'すべてのカテゴリー', '全部分类', '모든 카테고리'],
+  'Xoá bộ lọc': ['Clear filters', 'フィルターを解除', '清除筛选', '필터 지우기'],
+  'Không có giao dịch phù hợp với bộ lọc.': ['No transactions match these filters.', '条件に合う取引はありません。', '没有符合筛选条件的交易。', '필터에 맞는 거래가 없어요.'],
+  'Chưa có giao dịch nào.': ['No transactions yet.', 'まだ取引がありません。', '还没有交易。', '아직 거래가 없어요.'],
+  'Không có giao dịch nào trong khoảng thời gian này.': ['No transactions in this period.', 'この期間の取引はありません。', '此期间没有交易。', '이 기간에는 거래가 없어요.'],
 
   // Sao lưu và khôi phục
   '.csv và .xlsx': ['.csv & .xlsx', '.csv と .xlsx', '.csv 和 .xlsx', '.csv 및 .xlsx'],
