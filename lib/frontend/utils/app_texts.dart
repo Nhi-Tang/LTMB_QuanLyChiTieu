@@ -331,6 +331,20 @@ const Map<String, List<String>> appTexts = {
   'Không đọc được ảnh hoá đơn. Bạn thử lại nhé.': ["Couldn't read the receipt photo. Please try again.", 'レシート画像を読み取れませんでした。もう一度お試しください。', '无法读取收据照片，请重试。', '영수증 사진을 읽지 못했어요. 다시 시도해 주세요.'],
   'Không thấy chữ trên ảnh. Bạn chụp rõ hoá đơn hơn nhé.': ['No text found. Please take a clearer photo of the receipt.', '文字が見つかりません。レシートをもっと鮮明に撮影してください。', '照片中没有文字。请拍得更清晰一些。', '사진에서 글자를 찾지 못했어요. 영수증을 더 선명하게 찍어 주세요.'],
 
+  // Đổi tên / xoá sổ sách
+  'Tuỳ chọn sổ': ['Book options', '帳簿のオプション', '账本选项', '장부 옵션'],
+  'Đổi tên': ['Rename', '名前を変更', '重命名', '이름 변경'],
+  'Xoá sổ': ['Delete book', '帳簿を削除', '删除账本', '장부 삭제'],
+  'Đổi tên sổ sách': ['Rename book', '帳簿名を変更', '重命名账本', '장부 이름 변경'],
+  'Đã đổi tên sổ thành "{name}"': ['Book renamed to "{name}"', '帳簿名を「{name}」に変更しました', '账本已重命名为“{name}”', '장부 이름을 "{name}"(으)로 변경했어요'],
+  'Xoá sổ "{name}"?': ['Delete "{name}"?', '「{name}」を削除しますか？', '删除“{name}”？', '"{name}"을(를) 삭제할까요?'],
+  'Toàn bộ dữ liệu trong sổ này sẽ bị xoá:': ['All data in this book will be deleted:', 'この帳簿のすべてのデータが削除されます：', '此账本中的所有数据将被删除：', '이 장부의 모든 데이터가 삭제돼요:'],
+  '{count} ngân sách': ['{count} budgets', '{count} 件の予算', '{count} 个预算', '예산 {count}개'],
+  'Sổ này chưa có dữ liệu.': ['This book has no data yet.', 'この帳簿にはまだデータがありません。', '此账本还没有数据。', '이 장부에는 아직 데이터가 없어요.'],
+  'Hành động này không thể hoàn tác!': ['This cannot be undone!', 'この操作は元に戻せません！', '此操作无法撤销！', '되돌릴 수 없어요!'],
+  'Đã xoá sổ "{name}"': ['Deleted "{name}"', '「{name}」を削除しました', '已删除“{name}”', '"{name}"을(를) 삭제했어요'],
+  'Không thể xoá sổ mặc định.': ["The default book can't be deleted.", 'デフォルトの帳簿は削除できません。', '无法删除默认账本。', '기본 장부는 삭제할 수 없어요.'],
+
   // Sao lưu & khôi phục
   'Sao lưu & khôi phục': ['Backup & restore', 'バックアップと復元', '备份与恢复', '백업 및 복원'],
   'Lưu toàn bộ dữ liệu ra file, khôi phục khi đổi máy': ['Save all data to a file, restore it on a new phone', '全データをファイルに保存し、機種変更時に復元', '将全部数据保存为文件，换机时恢复', '모든 데이터를 파일로 저장하고 기기 변경 시 복원'],
