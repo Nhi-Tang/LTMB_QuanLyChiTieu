@@ -1,4 +1,3 @@
-import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:uuid/uuid.dart';
 import '../database/db_helper.dart';
@@ -148,7 +147,6 @@ class CategorySuggestionService {
 
     final saved = await DatabaseHelper.instance.insertPendingTransaction(pendingItem, uid: uid);
     if (!saved) {
-      debugPrint('🚫 [Parser] REASON: DUPLICATE_FINGERPRINT | fp=${pendingItem.fingerprint}');
       // Bị trùng lặp fingerprint
       return null;
     }
