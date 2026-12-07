@@ -289,7 +289,7 @@ class _ExportOptionsBottomSheetState extends State<ExportOptionsBottomSheet> {
                       ),
                       items: _ledgers.map((l) => DropdownMenuItem(
                         value: l['id'].toString(),
-                        child: Text(l['name'].toString()),
+                        child: Text(context.tLedger(l['name'].toString())),
                       )).toList(),
                       onChanged: (val) {
                         setState(() => _selectedLedgerId = val ?? '');

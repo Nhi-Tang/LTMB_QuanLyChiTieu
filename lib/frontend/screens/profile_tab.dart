@@ -204,7 +204,7 @@ class _ProfileTabState extends State<ProfileTab> {
           ),
           const SizedBox(height: 16),
 
-          ProfileCoverCard(user: widget.currentUser, onTap: _showEditProfileDialog),
+          ProfileCoverCard(user: widget.currentUser, avatarKey: widget.selectedAvatarKey, onTap: _showEditProfileDialog),
 
           const SizedBox(height: 20),
 
@@ -216,7 +216,7 @@ class _ProfileTabState extends State<ProfileTab> {
               SettingsTile(
                 leading: const AssetIcon('tab_ca_nhan'),
                 title: Text(AppTranslations.tr(lang, 'personal_info'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
-                subtitle: Text('(${widget.currentUser.name})', style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
+                subtitle: Text(context.t('Tên và ảnh đại diện'), style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
                 trailing: Icon(Icons.edit_outlined, color: accentBeige),
                 onTap: _showEditProfileDialog,
               ),
@@ -291,7 +291,7 @@ class _ProfileTabState extends State<ProfileTab> {
               SettingsTile(
                 leading: const AssetIcon('ui_sach'),
                 title: Text(AppTranslations.tr(lang, 'ledger_book'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
-                subtitle: Text(_activeLedgerName, style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
+                subtitle: Text(context.tLedger(_activeLedgerName), style: TextStyle(fontSize: 12, color: AppColors.grey500), overflow: TextOverflow.ellipsis),
                 trailing: Icon(Icons.chevron_right, color: AppColors.grey500),
                 onTap: _showLedgerPickerSheet,
               ),

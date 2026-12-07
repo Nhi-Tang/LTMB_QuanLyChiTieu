@@ -34,4 +34,12 @@ void main() {
     expect(item.toMap()['kind'], 'expense');
     expect(item.copyWith(isExpense: false).kind, 'income');
   });
+
+  test('note bỏ qua tên danh mục mà app tự điền khi không có ghi chú', () {
+    TransactionItem tx(String title) => TransactionItem(
+        id: '1', title: title, category: 'Cà phê', amount: 1, isExpense: true, date: DateTime(2026));
+    expect(tx('Cà phê').note, '');
+    expect(tx(' ').note, '');
+    expect(tx('Highlands').note, 'Highlands');
+  });
 }

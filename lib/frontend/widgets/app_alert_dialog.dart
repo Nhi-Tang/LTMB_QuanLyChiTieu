@@ -45,3 +45,25 @@ Future<void> showAppAlertDialog({
     ),
   );
 }
+
+/// Thông báo ngắn ở cuối màn hình, tự ẩn: dùng cho thao tác thành công lặp lại nhiều lần
+/// (lưu giao dịch...) để không bắt người dùng bấm OK mỗi lần.
+/// Truyền [messenger] lấy từ trước khi đóng sheet/màn hình, vì context đó sẽ không còn dùng được.
+void showSuccessSnackBar(ScaffoldMessengerState messenger, String message) {
+  messenger
+    ..hideCurrentSnackBar()
+    ..showSnackBar(
+      SnackBar(
+        content: Row(
+          children: [
+            const Icon(Icons.check_circle_rounded, color: Colors.white, size: 20),
+            const SizedBox(width: 10),
+            Expanded(child: Text(message)),
+          ],
+        ),
+        behavior: SnackBarBehavior.floating,
+        duration: const Duration(seconds: 2),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+      ),
+    );
+}

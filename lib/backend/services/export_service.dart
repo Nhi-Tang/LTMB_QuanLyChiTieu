@@ -213,7 +213,7 @@ class ExportService {
       final dateStr = '${t.date.year}-${t.date.month.toString().padLeft(2, '0')}-${t.date.day.toString().padLeft(2, '0')}';
       final timeStr = '${t.date.hour.toString().padLeft(2, '0')}:${t.date.minute.toString().padLeft(2, '0')}';
       final typeStr = _translateKind(t.kind, lang);
-      final cleanNote = maskAccountNumbers(t.title);
+      final cleanNote = maskAccountNumbers(t.note);
       final ledgerName = AppTranslations.trLedger(lang, ledgerNames[t.ledgerId] ?? t.ledgerId ?? '');
 
       sheet.appendRow([
@@ -286,7 +286,7 @@ class ExportService {
       final dateStr = '${t.date.year}-${t.date.month.toString().padLeft(2, '0')}-${t.date.day.toString().padLeft(2, '0')}';
       final timeStr = '${t.date.hour.toString().padLeft(2, '0')}:${t.date.minute.toString().padLeft(2, '0')}';
       final typeStr = _translateKind(t.kind, lang);
-      final cleanNote = maskAccountNumbers(t.title);
+      final cleanNote = maskAccountNumbers(t.note);
       final ledgerName = AppTranslations.trLedger(lang, ledgerNames[t.ledgerId] ?? t.ledgerId ?? '');
 
       rows.add([dateStr, timeStr, typeStr, AppTranslations.trCategory(lang, t.category), t.amount.toInt(), ledgerName, cleanNote]);
