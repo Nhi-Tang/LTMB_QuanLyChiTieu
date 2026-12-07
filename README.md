@@ -7,7 +7,7 @@ Mọi chức năng đều miễn phí.
 
 ## Tính năng
 
-- **Thu chi và sổ sách**: thêm thu nhập / chi tiêu / chuyển tiền bằng bàn phím máy tính, ghi chú,
+- **Thu chi và sổ sách**: thêm thu nhập / chi tiêu bằng bàn phím máy tính, ghi chú,
   chọn ngày. Có nhiều sổ sách, mỗi sổ tách dữ liệu riêng.
 - **Danh mục**: danh mục thu/chi có icon, thêm/sửa/xoá, gợi ý danh mục theo nội dung.
 - **Ngân sách**: đặt hạn mức theo danh mục, cảnh báo khi sắp vượt hoặc đã vượt.

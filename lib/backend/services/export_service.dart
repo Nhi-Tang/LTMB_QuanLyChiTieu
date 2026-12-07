@@ -61,14 +61,8 @@ class ExportService {
     switch (kind) {
       case 'income':
         return AppTranslations.text(lang, 'Thu nhập');
-      case 'received':
-        return AppTranslations.text(lang, 'Tiền nhận');
       case 'expense':
         return AppTranslations.text(lang, 'Chi tiêu');
-      case 'transfer_out':
-        return AppTranslations.text(lang, 'Chuyển cho người khác');
-      case 'transfer_internal':
-        return AppTranslations.text(lang, 'Chuyển nội bộ');
       default:
         return kind;
     }
