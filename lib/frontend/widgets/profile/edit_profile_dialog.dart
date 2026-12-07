@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:image_picker/image_picker.dart';
 import '../../../backend/database/db_helper.dart';
 import '../../../backend/models/user_model.dart';
+import '../../../backend/services/avatar_service.dart';
 import '../../../core/widgets/asset_icon.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_language.dart';
@@ -21,9 +22,27 @@ void showEditProfileDialog(
   final formKey = GlobalKey<FormState>();
   var avatarKey = selectedAvatarKey;
 
-  void changeAvatar(String key, StateSetter setDialogState) {
-    onAvatarChanged(key);
-    setDialogState(() => avatarKey = key);
+  Future<void> changeAvatar(String key, StateSetter setDialogState) async {
+    final String stored;
+    try {
+      stored = await AvatarService.save(key);
+    } catch (e) {
+      if (context.mounted) {
+        showAppAlertDialog(
+          context: context,
+          title: context.t('Lỗi chọn ảnh'),
+          message: context.t('Không lưu được ảnh đại diện: {e}', {'e': e}),
+          isSuccess: false,
+        );
+      }
+      return;
+    }
+    onAvatarChanged(stored);
+    try {
+      setDialogState(() => avatarKey = stored);
+    } catch (_) {
+      // Hộp thoại đã đóng trước khi lưu xong
+    }
   }
 
   showDialog(
@@ -107,8 +126,10 @@ void showEditProfileDialog(
               ),
               onPressed: () async {
                 if (formKey.currentState!.validate()) {
+                  // Giữ ảnh đại diện vừa chọn, không ghi đè bằng ảnh cũ của currentUser
                   final updatedUser = currentUser.copyWith(
                     name: nameController.text.trim(),
+                    photoUrl: avatarKey,
                   );
 
                   await DatabaseHelper.instance.updateUser(updatedUser);

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../../backend/models/transaction_model.dart';
 import '../../backend/models/user_model.dart';
 import '../../backend/services/bank_notification_listener_manager.dart';
+import '../../backend/services/avatar_service.dart';
 import '../../backend/services/daily_reminder_service.dart';
 import '../../backend/services/transaction_service.dart';
 import '../../backend/services/totals_calculator.dart';
@@ -61,6 +62,8 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
 
   Future<void> _loadPreferences() async {
     await AppLanguage.instance.load(uid: _currentUser.uid);
+    final avatarKey = await AvatarService.load();
+    if (mounted) setState(() => _selectedAvatarKey = avatarKey);
   }
 
   @override
@@ -192,8 +195,10 @@ class _HomeScreenState extends State<HomeScreen> with WidgetsBindingObserver {
                 });
               },
               onAvatarChanged: (newAvatarKey) {
+                // Hộp thoại hồ sơ đã lưu ảnh qua AvatarService, ở đây chỉ cập nhật giao diện
                 setState(() {
                   _selectedAvatarKey = newAvatarKey;
+                  _currentUser = _currentUser.copyWith(photoUrl: newAvatarKey);
                 });
               },
               onLanguageChanged: (newLanguage) {
