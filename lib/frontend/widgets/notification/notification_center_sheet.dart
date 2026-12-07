@@ -386,7 +386,8 @@ class _NotificationCenterSheetState extends State<NotificationCenterSheet> {
                                     return AppTranslations.formatBudgetAlertTitle(context.lang, notif.type, params);
                                   } catch (_) {}
                                 }
-                                return notif.title;
+                                // Tiêu đề lưu theo ngôn ngữ lúc tạo: hiển thị lại theo ngôn ngữ đang dùng
+                                return AppTranslations.retranslate(context.lang, notif.title);
                               }(),
                               style: TextStyle(
                                 fontSize: 14,
@@ -418,7 +419,13 @@ class _NotificationCenterSheetState extends State<NotificationCenterSheet> {
                               return AppTranslations.formatBudgetAlertMessage(context.lang, notif.type, params, notif.dedupeKey ?? '');
                             } catch (_) {}
                           }
-                          return notif.body;
+                          if (notif.type == 'savings' && notif.payload != null) {
+                            try {
+                              final params = jsonDecode(notif.payload!) as Map<String, dynamic>;
+                              return context.t(DatabaseHelper.savingsGoalReachedText, params);
+                            } catch (_) {}
+                          }
+                          return AppTranslations.retranslate(context.lang, notif.body);
                         }(),
                         style: TextStyle(fontSize: 13, color: AppColors.black87, height: 1.35),
                         maxLines: 2,

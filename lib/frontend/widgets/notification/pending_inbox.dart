@@ -7,6 +7,7 @@ import '../../../backend/models/category_model.dart';
 import '../../../core/widgets/category_icon.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_language.dart';
+import '../../utils/app_translations.dart';
 
 class PendingInboxSheet extends StatefulWidget {
   final VoidCallback? onTransactionsUpdated;
@@ -395,7 +396,7 @@ class _PendingInboxSheetState extends State<PendingInboxSheet> {
                           borderRadius: BorderRadius.circular(3),
                         ),
                         child: Text(
-                          item.bankName,
+                          AppTranslations.retranslate(context.lang, item.bankName),
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.bold,

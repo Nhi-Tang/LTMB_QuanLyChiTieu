@@ -60,9 +60,16 @@ class TransactionFilter {
     final q = query.trim().toLowerCase();
     if (q.isNotEmpty) {
       final texts = [t.title, t.category, if (categoryLabel != null) categoryLabel!(t.category)];
-      if (!texts.any((s) => s.toLowerCase().contains(q))) return false;
+      if (!texts.any((s) => s.toLowerCase().contains(q)) && !_amountMatches(t.amount, q)) return false;
     }
     return true;
+  }
+
+  /// Gõ số tiền ("25000", "25.000", "25,000 đ") thì tìm giao dịch có số tiền chứa dãy số đó.
+  static bool _amountMatches(double amount, String query) {
+    if (!RegExp(r'^[\d.,\s]+(đ|d|vnd)?$').hasMatch(query)) return false;
+    final digits = query.replaceAll(RegExp(r'\D'), '');
+    return digits.isNotEmpty && amount.round().toString().contains(digits);
   }
 
   /// Giao dịch khớp điều kiện, mới nhất lên đầu.
