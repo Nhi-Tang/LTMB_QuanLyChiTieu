@@ -168,16 +168,6 @@ class _ProfileTabState extends State<ProfileTab> {
     );
   }
 
-  void _showRatingDialog() {
-    final lang = context.lang;
-    showAppAlertDialog(
-      context: context,
-      title: AppTranslations.tr(lang, 'rate_app'),
-      message: AppTranslations.tr(lang, 'rate_message'),
-      isSuccess: true,
-    );
-  }
-
   void _showSupportDialog() {
     final lang = context.lang;
     showAppAlertDialog(
@@ -398,13 +388,6 @@ class _ProfileTabState extends State<ProfileTab> {
           const SizedBox(height: 8),
           SettingsTileGroup(
             children: [
-              SettingsTile(
-                leading: const AssetIcon('ui_ngoi_sao'),
-                title: Text(AppTranslations.tr(lang, 'rate_app'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),
-                trailing: Icon(Icons.chevron_right, color: AppColors.grey500),
-                onTap: _showRatingDialog,
-              ),
-              Divider(height: 1, color: AppColors.rule),
               SettingsTile(
                 leading: const AssetIcon('cat_phone'),
                 title: Text(AppTranslations.tr(lang, 'contact_support'), style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15), overflow: TextOverflow.ellipsis),

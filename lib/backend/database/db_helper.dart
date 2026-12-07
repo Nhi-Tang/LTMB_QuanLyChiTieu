@@ -85,7 +85,6 @@ class DatabaseHelper {
       onCreate: _createDB,
       onUpgrade: _onUpgrade,
       onOpen: (db) async {
-        debugPrint('🗄️ [DatabaseHelper] onOpen: database path=${db.path}, version=${await db.getVersion()}');
         await ensureSchema(db);
         // Dữ liệu của tài khoản đăng nhập cũ chuyển sang người dùng trên máy
         await _migrateToLocalUser(db);
@@ -118,7 +117,6 @@ class DatabaseHelper {
   }
 
   Future<void> ensureSchema(Database db) async {
-    debugPrint('🗄️ [DatabaseHelper] ensureSchema called');
     await db.execute('''
       CREATE TABLE IF NOT EXISTS users (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1051,7 +1049,6 @@ class DatabaseHelper {
     final db = await instance.database;
     final targetUid = uid ?? _currentUid;
     final targetLedger = ledgerId ?? TransactionService.instance.currentLedgerId;
-    debugPrint('🗄️ [DatabaseHelper] Executing getTransactions for uid: $targetUid, ledgerId: $targetLedger');
 
     final isDefaultLedger = targetLedger.startsWith('default_') || targetLedger == 'Sổ cá nhân 1' || targetLedger == 'default_ledger';
     final List<dynamic> whereArgs = [];
@@ -1191,7 +1188,6 @@ class DatabaseHelper {
   Future<List<SavingsGoalModel>> getSavingsGoals({String? uid}) async {
     final db = await instance.database;
     final targetUid = uid ?? _currentUid;
-    debugPrint('🗄️ [DatabaseHelper] Executing getSavingsGoals for uid: $targetUid');
     final result = await db.query(
       'savings_goals',
       where: 'isDeleted = 0 AND (uid = ? OR uid IS NULL)',
@@ -1311,7 +1307,6 @@ class DatabaseHelper {
     final db = await instance.database;
     final targetUid = uid ?? _currentUid;
     final targetLedger = (ledgerId != 'default_ledger' && ledgerId.isNotEmpty) ? ledgerId : TransactionService.instance.currentLedgerId;
-    debugPrint('🗄️ [DatabaseHelper] Executing getBudgets for uid: $targetUid, ledgerId: $targetLedger');
 
     final isDefaultLedger = targetLedger.startsWith('default_') || targetLedger == 'default_ledger' || targetLedger == 'Sổ cá nhân 1';
     final List<dynamic> args = [];
