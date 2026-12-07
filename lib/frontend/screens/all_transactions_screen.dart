@@ -89,6 +89,8 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
   }
 
   void _openTransaction(TransactionItem item) {
+    // Bỏ chọn ô tìm kiếm để đóng màn chi tiết xong bàn phím không tự bật lại
+    FocusScope.of(context).unfocus();
     showTransactionDetailSheet(
       context,
       item,
@@ -321,7 +323,7 @@ class _AllTransactionsScreenState extends State<AllTransactionsScreen> {
               controller: _searchController,
               onChanged: (val) => setState(() => _searchQuery = val.trim()),
               decoration: InputDecoration(
-                hintText: context.t('Tìm kiếm giao dịch...'),
+                hintText: context.t('Tìm theo ghi chú, danh mục, số tiền...'),
                 prefixIcon: Icon(Icons.search, color: AppColors.textMuted),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(

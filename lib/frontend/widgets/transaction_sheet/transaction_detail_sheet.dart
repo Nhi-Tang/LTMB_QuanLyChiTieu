@@ -1,10 +1,14 @@
 import 'package:flutter/material.dart';
+import '../../../backend/models/recurring_transaction_model.dart';
 import '../../../backend/models/transaction_model.dart';
+import '../../../backend/services/recurring_service.dart';
 import '../../../backend/services/transaction_service.dart';
 import '../../../core/utils/money_input_formatter.dart';
 import '../../../core/widgets/category_icon.dart';
 import '../../theme/app_colors.dart';
 import '../../utils/app_language.dart';
+import '../app_alert_dialog.dart';
+import '../recurring/frequency_picker.dart';
 import 'category_grid.dart';
 
 /// Sheet xem và sửa một giao dịch: đổi danh mục, ghi chú, số tiền hoặc xoá.
@@ -98,6 +102,22 @@ class _TransactionDetailSheetState extends State<_TransactionDetailSheet> {
       if (_isDefaultTitle(_titleController.text)) _titleController.text = context.tCategory(picked);
       _category = picked;
     });
+  }
+
+  /// Biến giao dịch này thành khoản định kỳ: app tự ghi các kỳ sau, bắt đầu từ kỳ kế tiếp.
+  Future<void> _makeRecurring() async {
+    final picked = await showFrequencyPicker(context, selected: null, allowNone: false);
+    final frequency = picked?.value;
+    if (frequency == null || !mounted) return;
+    setState(() => _isSaving = true);
+    final rule = await RecurringService.instance.createFrom(_item, frequency, alreadyRecorded: true);
+    if (!mounted) return;
+    final d = rule.nextDate;
+    final next = '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}';
+    final message = '${context.t('Đã tạo giao dịch định kỳ!')} ${context.t('Lần tới: {date}', {'date': next})}';
+    Navigator.pop(context);
+    final ctx = widget.messengerContext;
+    if (ctx.mounted) showSuccessSnackBar(ScaffoldMessenger.of(ctx), message);
   }
 
   Future<void> _delete() async {
@@ -258,7 +278,36 @@ class _TransactionDetailSheetState extends State<_TransactionDetailSheet> {
                   ],
                 ),
               ),
-              const SizedBox(height: 20),
+              // Giao dịch do khoản định kỳ tự ghi thì đã lặp rồi, không cần nút này
+              if (!RecurringTransaction.isGeneratedId(_item.id))
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: _isSaving ? null : _makeRecurring,
+                    icon: Icon(Icons.repeat_rounded, color: AppColors.darkBeige),
+                    label: Text(
+                      context.t('Lặp lại giao dịch này'),
+                      style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.darkBeige),
+                    ),
+                  ),
+                )
+              else
+                Padding(
+                  padding: const EdgeInsets.only(top: 12),
+                  child: Row(
+                    children: [
+                      Icon(Icons.repeat_rounded, size: 16, color: AppColors.grey500),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          context.t('Giao dịch do khoản định kỳ tự ghi vào sổ.'),
+                          style: TextStyle(fontSize: 12, color: AppColors.grey500),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              const SizedBox(height: 12),
 
               Row(
                 children: [

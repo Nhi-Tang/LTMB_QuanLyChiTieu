@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:path/path.dart';
@@ -35,6 +36,10 @@ class DatabaseHelper {
 
   /// Phiên bản schema hiện tại. Bản sao lưu có version lớn hơn là của bản app mới hơn.
   static const int schemaVersion = 25;
+
+  /// Nội dung thông báo đạt mục tiêu tiết kiệm (câu gốc tiếng Việt trong bảng dịch)
+  static const String savingsGoalReachedText =
+      'Mục tiêu "{name}" đã hoàn thành 100%! Bạn đã tích lũy {amount} đ.';
   static const String _dbFileName = 'mousey.db';
 
   /// Khác null trong lúc database tạm đóng để sao lưu / khôi phục
@@ -1376,7 +1381,9 @@ class DatabaseHelper {
         await InAppNotificationService.instance.add(
           type: 'savings',
           title: AppLanguage.instance.t('Chúc mừng! Đạt mục tiêu tiết kiệm'),
-          body: AppLanguage.instance.t('Mục tiêu "{name}" đã hoàn thành 100%! Bạn đã tích lũy {amount} đ.', {'name': goal.name, 'amount': formattedGoalAmount}),
+          body: AppLanguage.instance.t(savingsGoalReachedText, {'name': goal.name, 'amount': formattedGoalAmount}),
+          // Lưu tham số để Trung tâm thông báo hiển thị lại theo ngôn ngữ đang dùng
+          payload: jsonEncode({'name': goal.name, 'amount': formattedGoalAmount}),
           dedupeKey: 'notif_savings_${goal.id}',
           uid: goal.uid,
         );

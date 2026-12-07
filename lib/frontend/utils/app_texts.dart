@@ -71,6 +71,7 @@ const Map<String, List<String>> appTexts = {
   'Vui lòng nhập số tiền hợp lệ!': ['Please enter a valid amount!', '有効な金額を入力してください！', '请输入有效金额！', '올바른 금액을 입력하세요!'],
   'Vui lòng nhập số tiền hợp lệ lớn hơn 0!': ['Please enter a valid amount greater than 0!', '0より大きい有効な金額を入力してください！', '请输入大于0的有效金额！', '0보다 큰 올바른 금액을 입력하세요!'],
   'Tìm kiếm giao dịch...': ['Search transactions...', '取引を検索...', '搜索交易...', '거래 검색...'],
+  'Tìm theo ghi chú, danh mục, số tiền...': ['Search by note, category, amount...', 'メモ・カテゴリ・金額で検索...', '按备注、类别、金额搜索...', '메모, 카테고리, 금액으로 검색...'],
 
   // Danh mục
   'Chỉnh sửa danh mục': ['Edit category', 'カテゴリを編集', '编辑类别', '카테고리 수정'],
@@ -368,6 +369,8 @@ const Map<String, List<String>> appTexts = {
   'Khi ghi giao dịch, chọn "Lặp lại" để app tự ghi vào sổ theo chu kỳ.': ['When adding a transaction, choose "Repeat" and the app will add it for you on schedule.', '取引を記録するときに「繰り返し」を選ぶと、周期ごとに自動で記録されます。', '记账时选择“重复”，应用会按周期自动记账。', '거래를 기록할 때 "반복"을 선택하면 주기마다 자동으로 기록됩니다.'],
   'Lần tới: {date}': ['Next: {date}', '次回: {date}', '下次：{date}', '다음: {date}'],
   'Đã tạm dừng': ['Paused', '一時停止中', '已暂停', '일시 중지됨'],
+  'Lặp lại giao dịch này': ['Repeat this transaction', 'この取引を繰り返す', '重复此交易', '이 거래 반복'],
+  'Giao dịch do khoản định kỳ tự ghi vào sổ.': ['Added automatically by a recurring transaction.', '定期取引によって自動で記録されました。', '由定期交易自动记账。', '정기 거래로 자동 기록되었습니다.'],
   'Đang chạy': ['Active', '有効', '进行中', '진행 중'],
   'Tự ghi vào sổ': ['Add automatically', '自動で記録', '自动记账', '자동 기록'],
   'Sửa giao dịch định kỳ': ['Edit recurring transaction', '定期取引を編集', '编辑定期交易', '정기 거래 편집'],

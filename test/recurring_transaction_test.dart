@@ -4,6 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:path/path.dart' as p;
 import 'package:quanlychitieu/backend/database/db_helper.dart';
 import 'package:quanlychitieu/backend/models/recurring_transaction_model.dart';
+import 'package:quanlychitieu/backend/models/transaction_model.dart';
+import 'package:quanlychitieu/backend/services/recurring_service.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
 
 RecurringTransaction _rule(RecurringFrequency f, DateTime start, {String id = 'r1', int count = 0, bool active = true}) =>
@@ -104,6 +106,23 @@ void main() {
       await db.saveRecurringTransaction(_rule(RecurringFrequency.daily, DateTime(2020, 1, 1), id: 'r2'));
       final created = await db.generateDueRecurringTransactions(now: DateTime(2026, 12, 7));
       expect(created, hasLength(DatabaseHelper.maxRecurringCatchUp));
+      await db.deleteRecurringTransaction('r2');
+    }, skip: !supported);
+
+    test('lặp lại giao dịch đã có: không ghi lại nó, không ghi bù, bắt đầu từ kỳ sau hôm nay', () async {
+      final before = (await recTxs()).length;
+      final rule = await RecurringService.instance.createFrom(
+        TransactionItem(
+          id: 'tx_old', title: 'Internet', category: 'Hoá đơn', amount: 250000,
+          isExpense: true, date: DateTime(2026, 9, 10, 20), ledgerId: 'default_${DatabaseHelper.localUid}',
+        ),
+        RecurringFrequency.monthly,
+        alreadyRecorded: true,
+        now: DateTime(2026, 12, 7),
+      );
+      expect(rule.nextDate, DateTime(2026, 12, 10, 20));
+      expect(await recTxs(), hasLength(before));
+      await db.deleteRecurringTransaction(rule.id);
     }, skip: !supported);
 
     test('xoá sổ thì xoá luôn giao dịch định kỳ của sổ đó', () async {
